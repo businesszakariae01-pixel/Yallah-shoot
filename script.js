@@ -126,9 +126,11 @@
         syncFailureReported = false;
         return;
       }
-      if (!Array.isArray(payload.teams) || !Array.isArray(payload.matches)) {
+      if (!Array.isArray(payload.teams)) {
         throw new Error('Données de synchronisation invalides.');
       }
+      const remoteMatches = Array.isArray(payload.matches) ? payload.matches : [];
+      payload.matches = remoteMatches;
       const updatedAt = Number(payload.updatedAt) || 0;
       const currentState = JSON.stringify({ teams: state.teams, matches: state.matches });
       const remoteState = JSON.stringify({ teams: payload.teams, matches: payload.matches });
