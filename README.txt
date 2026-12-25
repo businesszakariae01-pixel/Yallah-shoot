@@ -30,3 +30,8 @@ Synchronisation en direct entre plusieurs téléphones sur le même Wi-Fi :
 2. Lancez : powershell -ExecutionPolicy Bypass -File .\serve.ps1
 3. Ouvrez sur chaque téléphone l'adresse réseau affichée par le serveur (http://IP-DE-L-ORDINATEUR:8000).
 4. Laissez l'ordinateur allumé et la fenêtre PowerShell ouverte pendant le match.
+
+Synchronisation en direct depuis GitHub Pages ou entre différents réseaux :
+- La base Firebase Realtime Database du projet est utilisée automatiquement.
+- Les données partagées sont enregistrées sous /state.
+- Le mode test Firebase est temporaire (30 jours) et autorise l'accès public. Configurez des règles sécurisées avant toute utilisation durable.

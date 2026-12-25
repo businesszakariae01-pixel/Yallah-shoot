@@ -1,14 +1,14 @@
 (function () {
   const STORAGE_KEY = 'mini_ligue_yalla_v1';
-  // Optional: collez l'URL Firebase Realtime Database pour sync en direct entre tous les téléphones
-  const LIVE_SYNC_URL = '';
+  const LIVE_SYNC_URL = 'https://yallah-shoot-default-rtdb.firebaseio.com/state.json';
   const LAN_SYNC_URL = window.location.protocol === 'http:' && window.location.port === '8000'
     ? '/api/state'
     : '';
-  let lastLanSyncUpdatedAt = 0;
-  let lanSyncInitialized = false;
-  let lanSyncInProgress = false;
-  let lanSyncFailureReported = false;
+  const SYNC_URL = LAN_SYNC_URL || LIVE_SYNC_URL;
+  let lastSyncUpdatedAt = 0;
+  let syncInitialized = false;
+  let syncInProgress = false;
+  let syncFailureReported = false;
 
   const DEFAULT_TEAMS = [
     { id: 't1', name: 'Dream Team',     code: 'DRM', color: '#155e4d', logo: 'images/dream-team.jpg' },
@@ -61,60 +61,67 @@
     : null;
 
   function saveState(broadcast = true) {
-    const payload = { teams: state.teams, matches: state.matches, updatedAt: Date.now() };
+    const payload = {
+      teams: state.teams,
+      matches: state.matches,
+      updatedAt: Math.max(Date.now(), lastSyncUpdatedAt + 1)
+    };
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
     if (broadcast && liveChannel) {
       try { liveChannel.postMessage(payload); } catch (e) {}
     }
-    if (broadcast && LIVE_SYNC_URL && typeof fetch === 'function') {
-      try {
-        fetch(LIVE_SYNC_URL, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }).catch(() => {});
-      } catch (e) {}
-    }
-    if (broadcast && LAN_SYNC_URL && typeof fetch === 'function') {
-      lastLanSyncUpdatedAt = payload.updatedAt;
-      fetch(LAN_SYNC_URL, {
+    if (broadcast && SYNC_URL && typeof fetch === 'function') {
+      lastSyncUpdatedAt = payload.updatedAt;
+      fetch(SYNC_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       }).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        lanSyncFailureReported = false;
-        setLanSyncStatus('Synchronisation active sur le réseau local.', true);
+        syncFailureReported = false;
+        setSyncStatus('Synchronisation active entre appareils.', true);
       }).catch(error => {
-        if (!lanSyncFailureReported) console.error('Échec de synchronisation LAN :', error);
-        lanSyncFailureReported = true;
-        setLanSyncStatus('Serveur local indisponible. Vérifiez que serve.ps1 est lancé.', false);
+        if (!syncFailureReported) console.error('Échec de synchronisation :', error);
+        syncFailureReported = true;
+        setSyncStatus(
+          LAN_SYNC_URL
+            ? 'Serveur local indisponible. Vérifiez que serve.ps1 est lancé.'
+            : 'Synchronisation indisponible. Vérifiez la connexion et les règles Firebase.',
+          false
+        );
       });
     }
   }
 
-  function setLanSyncStatus(message, connected) {
+  function setSyncStatus(message, connected) {
     const status = document.getElementById('liveSyncStatus');
-    if (!status || !LAN_SYNC_URL) return;
+    if (!status || !SYNC_URL) return;
     status.textContent = message;
     status.classList.toggle('text-emerald-700', connected);
     status.classList.toggle('text-red-600', !connected);
   }
 
-  async function syncLanState() {
-    if (!LAN_SYNC_URL || lanSyncInProgress) return;
-    lanSyncInProgress = true;
+  async function syncSharedState() {
+    if (!SYNC_URL || syncInProgress) return;
+    syncInProgress = true;
     try {
-      const response = await fetch(LAN_SYNC_URL, { cache: 'no-store' });
+      const response = await fetch(SYNC_URL, { cache: 'no-store' });
       if (response.status === 204) {
-        if (!lanSyncInitialized) saveState();
-        lanSyncInitialized = true;
-        setLanSyncStatus('Synchronisation active sur le réseau local.', true);
-        lanSyncFailureReported = false;
+        if (!syncInitialized) saveState();
+        syncInitialized = true;
+        setSyncStatus('Synchronisation active entre appareils.', true);
+        syncFailureReported = false;
         return;
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
+      if (payload === null) {
+        if (!syncInitialized) saveState();
+        syncInitialized = true;
+        setSyncStatus('Synchronisation active entre appareils.', true);
+        syncFailureReported = false;
+        return;
+      }
       if (!Array.isArray(payload.teams) || !Array.isArray(payload.matches)) {
         throw new Error('Données de synchronisation invalides.');
       }
@@ -123,29 +130,40 @@
       const remoteState = JSON.stringify({ teams: payload.teams, matches: payload.matches });
       const localHasLiveMatch = state.matches.some(match => match.status === 'live');
       const remoteHasLiveMatch = payload.matches.some(match => match.status === 'live');
-      if (!lanSyncInitialized && localHasLiveMatch && !remoteHasLiveMatch) {
-        lanSyncInitialized = true;
+      if (!syncInitialized && lastSyncUpdatedAt > updatedAt) {
+        syncInitialized = true;
         saveState();
-        setLanSyncStatus('Synchronisation active sur le réseau local.', true);
+        setSyncStatus('Synchronisation active entre appareils.', true);
         return;
       }
-      if (updatedAt > lastLanSyncUpdatedAt || remoteState !== currentState) {
+      if (!syncInitialized && localHasLiveMatch && !remoteHasLiveMatch) {
+        syncInitialized = true;
+        saveState();
+        setSyncStatus('Synchronisation active entre appareils.', true);
+        return;
+      }
+      if (!syncInitialized || updatedAt > lastSyncUpdatedAt) {
         state = { teams: payload.teams, matches: payload.matches };
-        lastLanSyncUpdatedAt = updatedAt;
+        lastSyncUpdatedAt = updatedAt;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         renderCurrent();
         if (activeMatchId) renderMatchDetail();
-        if (lanSyncInitialized) showToast('Mise à jour en direct reçue !');
+        if (syncInitialized && remoteState !== currentState) showToast('Mise à jour en direct reçue !');
       }
-      lanSyncInitialized = true;
-      lanSyncFailureReported = false;
-      setLanSyncStatus('Synchronisation active sur le réseau local.', true);
+      syncInitialized = true;
+      syncFailureReported = false;
+      setSyncStatus('Synchronisation active entre appareils.', true);
     } catch (error) {
-      if (!lanSyncFailureReported) console.error('Échec de synchronisation LAN :', error);
-      lanSyncFailureReported = true;
-      setLanSyncStatus('Serveur local indisponible. Vérifiez que serve.ps1 est lancé.', false);
+      if (!syncFailureReported) console.error('Échec de synchronisation :', error);
+      syncFailureReported = true;
+      setSyncStatus(
+        LAN_SYNC_URL
+          ? 'Serveur local indisponible. Vérifiez que serve.ps1 est lancé.'
+          : 'Synchronisation indisponible. Vérifiez la connexion et les règles Firebase.',
+        false
+      );
     } finally {
-      lanSyncInProgress = false;
+      syncInProgress = false;
     }
   }
 
@@ -1515,9 +1533,9 @@
     renderMatchDetail();
     saveActiveMatchView();
   }
-  if (LAN_SYNC_URL) {
-    syncLanState();
-    setInterval(syncLanState, 1500);
+  if (SYNC_URL) {
+    syncSharedState();
+    setInterval(syncSharedState, 1500);
   }
 })();
   
