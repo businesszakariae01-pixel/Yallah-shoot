@@ -155,6 +155,26 @@
     }
   }
 
+  function startFirebaseLiveStream() {
+    if (LAN_SYNC_URL || typeof EventSource === 'undefined') return;
+    const stream = new EventSource(LIVE_MATCHES_URL);
+    stream.addEventListener('put', event => {
+      try {
+        const message = JSON.parse(event.data);
+        if (message.path === '/') {
+          const matches = message.data === null ? [] : message.data;
+          applyRemoteState({
+            teams: state.teams,
+            matches: Array.isArray(matches) ? matches : state.matches,
+            updatedAt: Date.now()
+          });
+        }
+      } catch (error) {
+        console.error('Réception Firebase en temps réel impossible :', error);
+      }
+    });
+  }
+
   async function syncSharedState() {
     if (!SYNC_URL || syncInProgress) return;
     syncInProgress = true;
@@ -1580,6 +1600,7 @@
     saveActiveMatchView();
   }
   if (SYNC_URL) {
+    startFirebaseLiveStream();
     syncSharedState();
     setInterval(syncSharedState, 800);
     document.addEventListener('visibilitychange', () => {
