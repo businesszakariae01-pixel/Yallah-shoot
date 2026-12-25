@@ -9,6 +9,7 @@
   let syncInitialized = false;
   let syncInProgress = false;
   let syncFailureReported = false;
+  let pendingLocalWrite = 0;
 
   const DEFAULT_TEAMS = [
     { id: 't1', name: 'Dream Team',     code: 'DRM', color: '#155e4d', logo: 'images/dream-team.jpg' },
@@ -66,6 +67,7 @@
       matches: state.matches,
       updatedAt: Math.max(Date.now(), lastSyncUpdatedAt + 1)
     };
+    pendingLocalWrite = payload.updatedAt;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
     if (broadcast && liveChannel) {
       try { liveChannel.postMessage(payload); } catch (e) {}
@@ -78,9 +80,11 @@
         body: JSON.stringify(payload)
       }).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        pendingLocalWrite = 0;
         syncFailureReported = false;
         setSyncStatus('Synchronisation active entre appareils.', true);
       }).catch(error => {
+        pendingLocalWrite = 0;
         if (!syncFailureReported) console.error('Échec de synchronisation :', error);
         syncFailureReported = true;
         setSyncStatus(
@@ -128,21 +132,7 @@
       const updatedAt = Number(payload.updatedAt) || 0;
       const currentState = JSON.stringify({ teams: state.teams, matches: state.matches });
       const remoteState = JSON.stringify({ teams: payload.teams, matches: payload.matches });
-      const localHasLiveMatch = state.matches.some(match => match.status === 'live');
-      const remoteHasLiveMatch = payload.matches.some(match => match.status === 'live');
-      if (!syncInitialized && lastSyncUpdatedAt > updatedAt) {
-        syncInitialized = true;
-        saveState();
-        setSyncStatus('Synchronisation active entre appareils.', true);
-        return;
-      }
-      if (!syncInitialized && localHasLiveMatch && !remoteHasLiveMatch) {
-        syncInitialized = true;
-        saveState();
-        setSyncStatus('Synchronisation active entre appareils.', true);
-        return;
-      }
-      if (!syncInitialized || updatedAt > lastSyncUpdatedAt) {
+      if (!pendingLocalWrite && remoteState !== currentState) {
         state = { teams: payload.teams, matches: payload.matches };
         lastSyncUpdatedAt = updatedAt;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1536,6 +1526,10 @@
   if (SYNC_URL) {
     syncSharedState();
     setInterval(syncSharedState, 1500);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncSharedState();
+    });
+    window.addEventListener('online', syncSharedState);
   }
 })();
   
