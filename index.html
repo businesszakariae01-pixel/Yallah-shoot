@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mini-Ligue — Live Scores &amp; Classement</title>
+  <meta name="theme-color" content="#111827" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mini-Ligue" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="phone-shell">
+
+    <!-- ==================== LIST / MAIN HEADER ==================== -->
+    <header id="mainTopBar" class="app-topbar px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Stylized Yalla-style brand mark -->
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2 cursor-pointer">
+        <span class="flex items-center gap-1">
+          <svg width="26" height="24" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+            <rect x="0" y="13" width="6" height="3.2" rx="1.6" transform="rotate(-25 0 13)" fill="#00b894"/>
+            <rect x="7" y="11" width="5" height="3.2" rx="1.6" transform="rotate(-25 7 11)" fill="#00b894"/>
+            <path d="M13 21L18.5 5H22.2L26 21H22.5L20 10.5L16.5 21H13Z" fill="#111827"/>
+          </svg>
+        </span>
+        <span class="font-extrabold tracking-tight text-sm text-[#111827]">Mini-Ligue</span>
+      </button>
+
+      <!-- Action icons -->
+      <div class="flex items-center gap-1">
+        <button type="button" id="modeToggleBtn" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-[#f3f5f8] hover:bg-[#e5e9f0] text-[#374151] cursor-pointer transition border border-black/5" title="Passer en mode Admin / Spectateur">
+          <span id="modeToggleIcon">🔒</span>
+          <span id="modeToggleLabel">Admin</span>
+        </button>
+        <button type="button" id="toggleFilterBtn" class="relative w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#1f2937] cursor-pointer" title="Filtrer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          <span id="filterDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500"></span>
+        </button>
+
+        <button type="button" id="toggleSearchBtn" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#1f2937] cursor-pointer" title="Rechercher">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-0.5 pl-1">
+          <button type="button" id="prevRoundBtn" class="w-7 h-7 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#4b5563] cursor-pointer" title="Journée précédente">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" id="allRoundsBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-[#1f2937] cursor-pointer" title="Toutes les journées">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </button>
+          <button type="button" id="nextRoundBtn" class="w-7 h-7 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#4b5563] cursor-pointer" title="Journée suivante">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div id="adminModeBanner" class="hidden bg-[#111827] text-white px-4 py-2 flex items-center justify-between text-[11px] font-semibold">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#00b894] animate-pulse"></span>
+        <span>Mode Organisateur actif • Contrôle en direct</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="bannerAddMatchBtn" class="px-2.5 py-1 rounded-full bg-[#00b894] hover:bg-[#00997b] text-white text-[10px] font-bold cursor-pointer">
+          + Match
+        </button>
+        <button type="button" id="exitAdminBannerBtn" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold cursor-pointer">
+          Vue Spectateur
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Search Bar -->
+    <div id="searchBarWrap" class="hidden bg-white px-4 pb-3 border-b border-black/5">
+      <input id="searchInput" type="search" placeholder="Rechercher une équipe (ex: Dream Team, Wolfset...)" class="w-full rounded-xl bg-[#f3f5f8] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+    </div>
+
+    <!-- Collapsible Filter Chips -->
+    <div id="filterBarWrap" class="hidden bg-white px-4 pb-3 pt-1 border-b border-black/5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button type="button" data-status-filter="all" class="status-chip px-3 py-1 rounded-full text-xs font-bold cursor-pointer bg-[#00b894] text-white shrink-0">Tous</button>
+      <button type="button" data-status-filter="live" class="status-chip px-3 py-1 rounded-full text-xs font-bold cursor-pointer bg-[#edf1f5] text-[#374151] shrink-0">Live</button>
+      <button type="button" data-status-filter="upcoming" class="status-chip px-3 py-1 rounded-full text-xs font-bold cursor-pointer bg-[#edf1f5] text-[#374151] shrink-0">À venir</button>
+      <button type="button" data-status-filter="finished" class="status-chip px-3 py-1 rounded-full text-xs font-bold cursor-pointer bg-[#edf1f5] text-[#374151] shrink-0">Terminés</button>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="mainContent" class="p-3.5 space-y-4">
+
+      <!-- VIEW: MATCHS (Yalla Shoot Home Feed) -->
+      <section id="view-matchs" class="space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <div id="currentDateLabel" class="text-sm font-bold text-[#4b5563]">Toutes les journées • Janvier 2027</div>
+          <span class="text-[11px] font-semibold text-[#00997b] bg-[#e6f7f2] px-2.5 py-0.5 rounded-full">Ven 15h-17h • Sam 10h-12h</span>
+        </div>
+
+        <div id="adminScheduleBar" class="hidden bg-white rounded-2xl p-3 border border-black/5 shadow-sm flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#18202c]">Programme de la semaine</div>
+            <div class="text-[10px] text-[#6c7788] truncate">Ajoutez, modifiez ou supprimez les matchs visibles</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="openAddMatchBtn" class="px-3 py-1.5 rounded-xl bg-[#00b894] hover:bg-[#00997b] text-white text-xs font-bold cursor-pointer transition">
+              + Ajouter
+            </button>
+            <button type="button" id="clearScheduleBtn" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold cursor-pointer transition" title="Vider la liste des matchs">
+              Vider
+            </button>
+          </div>
+        </div>
+
+        <div id="matchesFeed" class="space-y-4"></div>
+      </section>
+
+      <!-- VIEW: LIVE -->
+      <section id="view-live" class="hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold text-[#111827] flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            Matchs en direct
+          </h2>
+          <span id="liveCountBadge" class="text-xs font-bold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">0 Live</span>
+        </div>
+        <div id="liveMatchesList" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW: CLASSEMENT -->
+      <section id="view-classement" class="hidden space-y-3.5">
+        <div class="group-header">
+          <span class="flex items-center gap-2">🏆 Classement Général • Mini-Ligue</span>
+          <span class="text-xs font-semibold text-[#4b5563]">6 équipes</span>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-black/5 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full stand-table text-left border-collapse">
+              <thead>
+                <tr>
+                  <th class="text-center w-9">#</th>
+                  <th>Équipe</th>
+                  <th class="text-center">MJ</th>
+                  <th class="text-center">V</th>
+                  <th class="text-center">N</th>
+                  <th class="text-center">D</th>
+                  <th class="text-center">Diff</th>
+                  <th class="text-center">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 text-[11px] text-[#6c7788] border border-black/5 leading-relaxed">
+          <strong class="text-[#18202c]">Règlement :</strong> Victoire = 3 pts • Nul = 1 pt • Défaite = 0 pt. Départage : Différence de buts puis Buts marqués.
+        </div>
+      </section>
+
+      <!-- VIEW: ÉQUIPES -->
+      <section id="view-equipes" class="hidden space-y-3.5">
+        <div class="group-header">
+          <span>🛡️ Équipes participantes</span>
+          <span class="text-xs font-semibold text-[#4b5563]">6 équipes</span>
+        </div>
+        <div id="teamsGrid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- VIEW: PLUS (À propos, Contact, Admin Reset) -->
+      <section id="view-plus" class="hidden space-y-3.5">
+        <div class="group-header">
+          <span>⚙️ Mini-Ligue • Informations</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/5 space-y-2">
+          <h3 class="font-bold text-sm text-[#111827]">Qui sommes-nous ?</h3>
+          <p class="text-xs text-[#4b5563] leading-relaxed">
+            <strong>Mini-Ligue</strong> est notre championnat de mini-football (5 vs 5) regroupant 6 équipes locales. Les matchs ont lieu chaque <strong>Vendredi (15:00 – 17:00)</strong> et <strong>Samedi (10:00 – 12:00)</strong>, avec suivi des scores, cartons, remplacements et classement en temps réel.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/5 space-y-3">
+          <h3 class="font-bold text-sm text-[#111827]">Contact &amp; Organisation</h3>
+          <form id="contactForm" class="space-y-2.5">
+            <input id="contactName" type="text" required placeholder="Votre nom" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+            <input id="contactEmail" type="email" required placeholder="Votre e-mail" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+            <textarea id="contactMsg" rows="2" required placeholder="Votre message..." class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00b894] resize-none"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#00b894] hover:bg-[#00997b] text-white text-xs font-bold cursor-pointer transition">Envoyer le message</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/5 space-y-2.5">
+          <h3 class="font-bold text-sm text-[#111827]">Synchronisation en direct</h3>
+          <p class="text-[11px] text-[#6c7788] leading-relaxed">
+            Lancez <code class="bg-slate-100 px-1 rounded">serve.ps1</code> sur l'ordinateur, puis ouvrez le lien affiché sur chaque téléphone connecté au même Wi-Fi. Les scores et événements seront partagés en direct.
+          </p>
+          <p id="liveSyncStatus" class="text-[11px] font-semibold text-[#6c7788]">La synchronisation réseau démarre lorsque l'application est ouverte depuis le serveur local.</p>
+          <div id="plusAdminControls" class="hidden grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="plusToggleAdminBtn" class="py-2.5 rounded-xl bg-[#111827] hover:bg-black text-white text-xs font-bold cursor-pointer transition">
+              🔒 Ouvrir Mode Admin
+            </button>
+            <button type="button" id="plusChangePinBtn" class="py-2.5 rounded-xl bg-[#f3f5f8] hover:bg-[#e5e9f0] text-[#1f2937] text-xs font-bold cursor-pointer transition">
+              Changer le code PIN
+            </button>
+          </div>
+          <button type="button" id="resetAllBtn" class="hidden w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer transition">
+            Remettre tous les scores &amp; événements à 0
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MATCH DETAIL OVERLAY (Screenshot 2) ==================== -->
+    <div id="matchDetailView" class="hidden fixed inset-0 z-50 bg-[#f3f5f8] overflow-y-auto">
+      <div class="max-w-[500px] mx-auto min-h-screen bg-[#f3f5f8] pb-16 shadow-xl">
+
+        <!-- Detail Top Bar -->
+        <div class="bg-[#eef2f6] px-3 pb-2 flex items-center justify-between gap-2 sticky top-0 z-20" style="padding-top:max(12px,env(safe-area-inset-top,0px));">
+          <button type="button" id="closeDetailBtn" class="w-9 h-9 rounded-full hover:bg-black/5 flex items-center justify-center text-[#18202c] cursor-pointer" aria-label="Retour">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full shadow-sm border border-black/5 text-xs font-bold text-[#18202c]">
+            <span>⚽</span>
+            <span id="detailLeaguePill">Mini-Ligue • Journée 1</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" id="detailQuickAdminBtn" class="w-9 h-9 rounded-full hover:bg-black/5 flex items-center justify-center text-[#18202c] cursor-pointer" title="Gérer le match en direct">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scoreboard Header -->
+        <div id="detailScoreboard" class="bg-[#eef2f6] px-4 pt-3 pb-4"></div>
+
+        <!-- Detail Sub-tabs -->
+        <div class="bg-[#eef2f6] border-b border-black/8 px-3 flex items-center justify-around">
+          <button type="button" data-dtab="events" class="detail-tab active">Événements</button>
+          <button type="button" data-dtab="details" class="detail-tab">Détails</button>
+          <button type="button" data-dtab="lineups" class="detail-tab">Équipes</button>
+          <button type="button" id="detailAdminTabBtn" data-dtab="admin" class="detail-tab relative hidden">
+            <span class="live-pill !text-[9px] !py-[1px] !px-1.5 absolute -top-0.5 -right-2">Live</span>
+            Gérer
+          </button>
+        </div>
+
+        <!-- Detail Tab Content -->
+        <div class="p-3.5 space-y-3">
+          <div id="dtab-events"></div>
+          <div id="dtab-details" class="hidden"></div>
+          <div id="dtab-lineups" class="hidden"></div>
+          <div id="dtab-admin" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TEAM EDIT MODAL ==================== -->
+    <div id="teamModal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-black/8 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-[#111827]">Modifier l'équipe</h3>
+          <button type="button" id="closeTeamModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <div class="p-4 space-y-4">
+          <input type="hidden" id="editTeamId" />
+          <div class="flex items-center gap-3">
+            <img id="editTeamLogoPreview" src="" alt="" class="team-logo team-logo-lg" />
+            <label class="text-xs font-bold text-[#00997b] bg-[#e6f7f2] hover:bg-[#d2f1e8] px-3 py-2 rounded-full cursor-pointer transition">
+              Changer le logo
+              <input id="editTeamLogoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-[#4b5563] block mb-1">Nom de l'équipe</label>
+            <input id="editTeamNameInput" type="text" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+          </div>
+          <button type="button" id="saveTeamBtn" class="w-full py-2.5 rounded-xl bg-[#00b894] hover:bg-[#00997b] text-white text-sm font-bold cursor-pointer transition">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button type="button" data-tab="matchs" class="bnav-btn active">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="12" y1="5" x2="12" y2="19"/><circle cx="12" cy="12" r="2.5"/><path d="M2 9h3v6H2M22 9h-3v6h3"/>
+        </svg>
+        <span>Matchs</span>
+      </button>
+
+      <button type="button" data-tab="live" class="bnav-btn">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+        </svg>
+        <span>Live</span>
+      </button>
+
+      <button type="button" data-tab="classement" class="bnav-btn">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="8" width="4" height="12" rx="1"/>
+        </svg>
+        <span>Classement</span>
+      </button>
+
+      <button type="button" data-tab="equipes" class="bnav-btn">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>Équipes</span>
+      </button>
+
+      <button type="button" data-tab="plus" class="bnav-btn">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>
+        </svg>
+        <span>Plus</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MATCH SCHEDULER MODAL (ADMIN) ==================== -->
+    <div id="matchModal" class="hidden fixed inset-0 z-[65] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-black/8 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-[#111827]" id="matchModalTitle">Ajouter un match</h3>
+          <button type="button" id="closeMatchModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <form id="matchForm" class="p-4 space-y-3">
+          <input type="hidden" id="editMatchId" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-[#4b5563] mb-1">Équipe 1 (Domicile)</label>
+              <select id="matchHomeSelect" class="w-full rounded-xl bg-[#f3f5f8] px-2.5 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#00b894]"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#4b5563] mb-1">Équipe 2 (Extérieur)</label>
+              <select id="matchAwaySelect" class="w-full rounded-xl bg-[#f3f5f8] px-2.5 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#00b894]"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-[1fr_92px] gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-[#4b5563] mb-1">Date / Jour</label>
+              <input id="matchDateInput" type="text" required placeholder="Ex: Ven 25 Dec" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#4b5563] mb-1">Heure</label>
+              <input id="matchTimeInput" type="time" required value="15:00" class="w-full rounded-xl bg-[#f3f5f8] px-2.5 py-2 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-quick-time="15:00" class="px-2 py-1 rounded-lg bg-[#e6f7f2] text-[#00997b] text-[10px] font-bold cursor-pointer">Ven 15:00</button>
+            <button type="button" data-quick-time="16:00" class="px-2 py-1 rounded-lg bg-[#e6f7f2] text-[#00997b] text-[10px] font-bold cursor-pointer">Ven 16:00</button>
+            <button type="button" data-quick-time="10:00" class="px-2 py-1 rounded-lg bg-[#edf1f5] text-[#374151] text-[10px] font-bold cursor-pointer">Sam 10:00</button>
+            <button type="button" data-quick-time="11:00" class="px-2 py-1 rounded-lg bg-[#edf1f5] text-[#374151] text-[10px] font-bold cursor-pointer">Sam 11:00</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-[#4b5563] mb-1">Journée / Semaine</label>
+              <input id="matchRoundInput" type="number" min="1" max="30" required value="1" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#4b5563] mb-1">Terrain</label>
+              <input id="matchPitchInput" type="text" value="Terrain 1" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-[#374151] cursor-pointer pt-0.5">
+            <input id="matchPublishedInput" type="checkbox" checked class="rounded accent-[#00b894]" />
+            <span>Visible immédiatement pour les spectateurs</span>
+          </label>
+
+          <div id="matchFormError" class="hidden text-[11px] text-red-600 font-semibold text-center"></div>
+
+          <button type="submit" id="saveMatchBtn" class="w-full py-2.5 rounded-xl bg-[#00b894] hover:bg-[#00997b] text-white text-xs font-bold cursor-pointer transition">
+            Enregistrer le match
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== CONFIRM CLEAR SCHEDULE MODAL ==================== -->
+    <div id="clearScheduleModal" class="hidden fixed inset-0 z-[72] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl p-4 space-y-3 text-center">
+        <div class="text-2xl">🗓️</div>
+        <h3 class="font-bold text-sm text-[#111827]">Vider le programme ?</h3>
+        <p class="text-[11px] text-[#6c7788] leading-relaxed">Tous les matchs actuellement affichés seront retirés afin que vous puissiez ajouter uniquement les matchs de cette semaine.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="cancelClearScheduleBtn" class="py-2 rounded-xl bg-[#f3f5f8] hover:bg-slate-200 text-[#374151] text-xs font-bold cursor-pointer">Annuler</button>
+          <button type="button" id="confirmClearScheduleBtn" class="py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">Oui, vider</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADMIN PIN MODAL ==================== -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-black/8 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-[#111827]" id="pinModalTitle">Accès Organisateur (Admin)</h3>
+          <button type="button" id="closePinModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <form id="adminPinForm" class="p-4 space-y-3">
+          <p class="text-[11px] text-[#6c7788] leading-relaxed" id="pinModalDesc">
+            Entrez le code PIN organisateur pour contrôler les scores, buts, cartons et décisions VAR en direct. Code par défaut : <strong class="text-[#111827]">2027</strong>.
+          </p>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Code PIN (ex: 2027)" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2.5 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-[#00b894]" required />
+          <div id="adminPinError" class="hidden text-[11px] text-red-600 font-semibold text-center">Code PIN incorrect.</div>
+          <button type="submit" id="adminPinSubmitBtn" class="w-full py-2.5 rounded-xl bg-[#00b894] hover:bg-[#00997b] text-white text-xs font-bold cursor-pointer transition">
+            Déverrouiller le panneau Admin
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none w-[90%] max-w-[420px]"></div>
+  </div>
+
+  <script src="script.js?v=20261224-2"></script>
+</body>
+</html>
