@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-64';
+  const APP_DEPLOY_VERSION = '20261226-65';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -495,7 +495,7 @@
     const elapsed = Math.max(0, sec - baseSec);
     const minutes = Math.floor(elapsed / 60);
     const seconds = elapsed % 60;
-    return `<div class="h-5 mt-0 text-[10px] leading-5 font-bold whitespace-nowrap">
+    return `<div class="h-5 mt-0 text-[11px] leading-5 font-bold whitespace-nowrap">
       <span class="text-[#6b7280]">+${minutes}:${String(seconds).padStart(2, '0')}</span>
       <span class="text-red-600"> / ${stoppage}</span>
     </div>`;
@@ -920,7 +920,7 @@
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
           ${getStoppageDisplay(m)}
-          <div class="h-5 mt-0 text-[10px] leading-5 font-semibold text-[#6c7788]">${esc(phaseText)}</div>
+          <div class="h-5 mt-0 text-[11px] leading-5 font-semibold text-[#6c7788]">${esc(phaseText)}</div>
         </div>
         <div class="flex flex-col items-center gap-2 min-w-0">
           <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
