@@ -615,7 +615,7 @@
             </div>
             <div class="flex items-center gap-2.5">
               <span class="text-xl font-black text-[#111827]">${m.homeScore ?? 0}</span>
-              ${circularTimerSvg(m, 58, false)}
+              ${circularTimerSvg(m, 64, false)}
               <span class="text-xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
             </div>
             <div class="flex flex-col items-center gap-1.5 min-w-0">
@@ -850,7 +850,7 @@
         <div class="flex flex-col items-center">
           <div class="flex items-center gap-3">
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.homeScore ?? 0) : '-'}</span>
-            ${circularTimerSvg(m, 76, m.status === 'live')}
+            ${circularTimerSvg(m, 82, m.status === 'live')}
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
           <div class="text-[11px] font-semibold text-[#6c7788] mt-1.5">${esc(phaseText)}</div>
@@ -1581,7 +1581,7 @@
             <div class="flex flex-col items-center">
               <div class="flex items-center gap-3">
                 <span class="text-3xl font-black text-[#111827]">${m.homeScore ?? 0}</span>
-                ${circularTimerSvg(m, 76, true)}
+                ${circularTimerSvg(m, 82, true)}
                 <span class="text-3xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
               </div>
               <div class="text-[11px] font-semibold text-[#6c7788] mt-1.5">${esc(m.phase || 'Première mi-temps')}</div>
