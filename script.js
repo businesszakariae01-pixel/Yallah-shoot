@@ -521,7 +521,7 @@
     const visible = stoppage > 0 && stoppageStarted;
     const minutes = Math.floor(elapsed / 60);
     const seconds = elapsed % 60;
-    return `<div data-stoppage-clock class="h-5 ${separateFromClock ? 'mt-1.5' : 'mt-0'} ${visible ? 'text-[11px] leading-5 font-bold whitespace-nowrap' : ''}">
+    return `<div data-stoppage-clock class="h-5 ${separateFromClock ? 'mt-4' : 'mt-0'} ${visible ? 'text-[11px] leading-5 font-bold whitespace-nowrap' : ''}">
       <span data-stoppage-elapsed class="text-[#6b7280]">${visible ? `+${minutes}:${String(seconds).padStart(2, '0')}` : ''}</span>
       <span data-stoppage-limit class="text-red-600 ${visible ? '' : 'hidden'}">${visible ? ` / ${stoppage}` : ''}</span>
     </div>`;
