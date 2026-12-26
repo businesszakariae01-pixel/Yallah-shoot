@@ -52,11 +52,11 @@ html, body {
 /* Small goal markers positioned at the minute they were scored */
 .ring-goal-ball {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 1px solid #64748b;
+  background: transparent;
+  border: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;

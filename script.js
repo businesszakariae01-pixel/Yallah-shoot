@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-61';
+  const APP_DEPLOY_VERSION = '20261226-62';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -602,10 +602,11 @@
       const teamName = esc(getTeam(teamId).name);
       const sideClass = teamId === m.awayId ? 'ring-goal-away' : '';
       goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">
-        <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
-          <polygon points="12,6.2 16.4,9.4 14.7,14.7 9.3,14.7 7.6,9.4" fill="#1f2937"/>
-          <path d="M12 6.2V2.2M16.4 9.4l4.2-1.3M14.7 14.7l2.8 3.8M9.3 14.7l-2.8 3.8M7.6 9.4l-4.2-1.3M2.2 12l5.4-2.6M21.8 12l-5.4-2.6" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.4" fill="#fff" stroke="#111827" stroke-width="1.8"/>
+          <path d="M12 7.1l4.1 3-1.6 4.8H9.5l-1.6-4.8z" fill="#111827"/>
+          <path d="M12 7.1V2.4M16.1 10.1l4.5-1.4M14.5 14.9l2.8 4.2M9.5 14.9l-2.8 4.2M7.9 10.1l-4.5-1.4" fill="none" stroke="#111827" stroke-width="1.35" stroke-linejoin="round"/>
+          <path d="M2.1 10.1l4.6 1.2M21.9 10.1l-4.4 1.2M11.7 19.1l.6 3.1M6.7 19.1l-3.8-2.7M17.3 19.1l3.8-2.7" fill="none" stroke="#111827" stroke-width="1.05"/>
         </svg>
       </span>`;
     };
