@@ -490,15 +490,14 @@
   function getCurrentMinuteLabel(m) {
     const sec = getMatchSeconds(m);
     if (m.phase === 'Première mi-temps') {
-      if (sec < 30 * 60) return String(Math.max(1, Math.floor(sec / 60) || 1));
-      const extra = Math.max(0, Math.floor((sec - 30 * 60) / 60));
-      return extra ? `30+${extra}` : '30';
+      return sec < 30 * 60
+        ? String(Math.max(1, Math.floor(sec / 60) || 1))
+        : '30';
     }
     if (m.phase === 'Deuxième mi-temps') {
       const secondMinute = 30 + Math.floor(Math.max(0, sec - 30 * 60) / 60);
       if (sec < 60 * 60) return String(Math.min(59, secondMinute));
-      const stoppage = Math.max(0, Number(m.secondStoppage || 0));
-      return stoppage > 0 ? `60+${stoppage}` : '60';
+      return '60';
     }
     return String(Math.max(1, Math.floor(sec / 60) || 1));
   }
@@ -586,7 +585,7 @@
           <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="1.8"
             stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
         </svg>
-        <span class="absolute ${showSeconds ? 'text-xs' : 'text-[10px]'} font-extrabold ${stoppage > 0 && stoppageStarted ? 'text-red-600' : 'text-[#00a383]'}">${minLabel}</span>
+        <span class="absolute ${showSeconds ? 'text-xs' : 'text-[10px]'} font-extrabold text-[#00a383]">${minLabel}</span>
         ${stoppageText}
         ${goalDots}
       </div>
