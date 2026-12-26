@@ -432,6 +432,19 @@
     const c = 2 * Math.PI * r;
     const offset = c * (1 - pct);
     const minLabel = showSeconds ? formatClock(sec) : getCurrentMinuteLabel(m);
+    const stoppage = m.phase === 'Première mi-temps'
+      ? Math.max(0, Number(m.firstStoppage || 0))
+      : m.phase === 'Deuxième mi-temps'
+        ? Math.max(0, Number(m.secondStoppage || 0))
+        : 0;
+    const stoppageStarted = m.phase === 'Première mi-temps'
+      ? sec >= 30 * 60
+      : m.phase === 'Deuxième mi-temps'
+        ? sec >= 60 * 60
+        : false;
+    const stoppageBadge = stoppage > 0 && stoppageStarted
+      ? `<span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[9px] leading-5 text-center font-black shadow-sm border-2 border-white">+${stoppage}</span>`
+      : '';
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
     const goalEvents = (m.events || []).filter(e =>
@@ -472,7 +485,8 @@
           <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#00b894" stroke-width="3.2"
             stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
         </svg>
-        <span class="absolute ${showSeconds ? 'text-xs' : 'text-[11px]'} font-extrabold text-[#00a383]">${minLabel}</span>
+        ${stoppageBadge}
+        <span class="absolute ${showSeconds ? 'text-xs' : 'text-[11px]'} font-extrabold ${stoppageBadge ? 'text-red-600' : 'text-[#00a383]'}">${minLabel}</span>
         ${goalDots}
       </div>
     `;
