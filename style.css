@@ -182,8 +182,19 @@ html, body {
 }
 
 #view-live .match-card-live {
-  min-height: 116px;
-  padding: 18px 14px;
+  min-height: 132px;
+  padding: 22px 12px 14px;
+}
+
+#view-matchs .match-card-live,
+#view-live .match-card-live {
+  border-radius: 14px;
+}
+
+#view-matchs .match-card-live .team-logo,
+#view-live .match-card-live .team-logo {
+  width: 56px;
+  height: 56px;
 }
 
 .match-card-finished {
