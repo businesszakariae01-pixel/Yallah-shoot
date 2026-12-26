@@ -296,6 +296,7 @@
     const plusToggleBtn = document.getElementById('plusToggleAdminBtn');
     const plusAdminControls = document.getElementById('plusAdminControls');
     const resetAllBtn = document.getElementById('resetAllBtn');
+    const addTeamBtn = document.getElementById('addTeamBtn');
     const showAdminEntry = adminRevealed || isAdmin;
 
     if (icon) icon.textContent = isAdmin ? '🛡️' : '🔒';
@@ -308,6 +309,7 @@
     }
     if (plusAdminControls) plusAdminControls.classList.toggle('hidden', !showAdminEntry);
     if (resetAllBtn) resetAllBtn.classList.toggle('hidden', !isAdmin);
+    if (addTeamBtn) addTeamBtn.classList.toggle('hidden', !isAdmin);
     if (banner) banner.classList.toggle('hidden', !isAdmin);
     const scheduleBar = document.getElementById('adminScheduleBar');
     if (scheduleBar) scheduleBar.classList.toggle('hidden', !isAdmin);
@@ -694,6 +696,10 @@
   }
 
   function renderTeams() {
+    const countLabel = document.getElementById('teamsCountLabel');
+    if (countLabel) countLabel.textContent = `${state.teams.length} équipes`;
+    const addTeamBtn = document.getElementById('addTeamBtn');
+    if (addTeamBtn) addTeamBtn.classList.toggle('hidden', !isAdmin);
     document.getElementById('teamsGrid').innerHTML = state.teams.map(t => `
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/5 flex flex-col items-center gap-2.5 text-center">
         <img src="${t.logo}" alt="${esc(t.name)}" class="team-logo team-logo-lg" />
@@ -1378,16 +1384,27 @@
 
   /* Team Edit Modal */
   const teamModal = document.getElementById('teamModal');
+  function openTeamModal(teamId = null) {
+    if (!isAdmin) {
+      openPinModal('unlock');
+      return;
+    }
+    const team = teamId ? getTeam(teamId) : null;
+    document.getElementById('editTeamId').value = team?.id || '';
+    document.getElementById('editTeamNameInput').value = team?.name || '';
+    document.getElementById('editTeamLogoPreview').src = team?.logo || 'images/app-icon-192.png';
+    document.getElementById('editTeamPlayersInput').value = team ? getTeamPlayers(team).join('\n') : '';
+    document.querySelector('#teamModal h3').textContent = team ? "Modifier l'équipe" : 'Ajouter une équipe';
+    document.getElementById('saveTeamBtn').textContent = team ? 'Enregistrer' : 'Ajouter l’équipe';
+    teamModal.classList.remove('hidden');
+  }
+
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-edit-team]');
     if (!btn) return;
-    const t = getTeam(btn.dataset.editTeam);
-    document.getElementById('editTeamId').value = t.id;
-    document.getElementById('editTeamNameInput').value = t.name;
-    document.getElementById('editTeamLogoPreview').src = t.logo;
-    document.getElementById('editTeamPlayersInput').value = getTeamPlayers(t).join('\n');
-    teamModal.classList.remove('hidden');
+    openTeamModal(btn.dataset.editTeam);
   });
+  document.getElementById('addTeamBtn').addEventListener('click', () => openTeamModal());
   document.getElementById('closeTeamModal').addEventListener('click', () => teamModal.classList.add('hidden'));
   document.getElementById('editTeamLogoInput').addEventListener('change', e => {
     if (!e.target.files || !e.target.files[0]) return;
@@ -1397,18 +1414,37 @@
   });
   document.getElementById('saveTeamBtn').addEventListener('click', () => {
     const id = document.getElementById('editTeamId').value;
-    const t = getTeam(id);
     const name = document.getElementById('editTeamNameInput').value.trim();
-    if (name) t.name = name;
-    t.logo = document.getElementById('editTeamLogoPreview').src;
-    t.players = document.getElementById('editTeamPlayersInput').value
+    if (!name) {
+      showToast('Entrez le nom de l’équipe.');
+      return;
+    }
+    const players = document.getElementById('editTeamPlayersInput').value
       .split(/\r?\n/)
       .map(player => player.trim())
       .filter(Boolean);
+    const logo = document.getElementById('editTeamLogoPreview').src;
+
+    if (id) {
+      const team = getTeam(id);
+      team.name = name;
+      team.logo = logo;
+      team.players = players;
+      showToast('Équipe mise à jour !');
+    } else {
+      state.teams.push({
+        id: 't_' + Date.now(),
+        name,
+        code: name.split(/\s+/).map(word => word[0]).join('').slice(0, 3).toUpperCase(),
+        color: '#334155',
+        logo,
+        players
+      });
+      showToast('Équipe ajoutée !');
+    }
     saveState();
     renderCurrent();
     teamModal.classList.add('hidden');
-    showToast('Équipe mise à jour !');
   });
 
   /* Contact & Reset */
