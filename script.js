@@ -49,12 +49,35 @@
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
+  function migrateLegacyMatchDates(matches) {
+    if (!Array.isArray(matches)) return matches;
+    const dates = {
+      m1: 'Ven 25/12/2026', m2: 'Ven 25/12/2026', m3: 'Sam 26/12/2026',
+      m4: 'Ven 01/01/2027', m5: 'Ven 01/01/2027', m6: 'Sam 02/01/2027',
+      m7: 'Ven 08/01/2027', m8: 'Ven 08/01/2027', m9: 'Sam 09/01/2027',
+      m10: 'Ven 15/01/2027', m11: 'Ven 15/01/2027', m12: 'Sam 16/01/2027',
+      m13: 'Ven 22/01/2027', m14: 'Ven 22/01/2027', m15: 'Sam 23/01/2027'
+    };
+    return matches.map(match => {
+      if (!dates[match.id]) return match;
+      return {
+        ...match,
+        date: dates[match.id],
+        slot: match.slot || match.time || '',
+        time: match.time || ''
+      };
+    });
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
-        if (Array.isArray(p.teams) && Array.isArray(p.matches)) return { teams: p.teams, matches: p.matches };
+        if (Array.isArray(p.teams) && Array.isArray(p.matches)) return {
+          teams: p.teams,
+          matches: migrateLegacyMatchDates(p.matches)
+        };
       }
     } catch (e) {}
     return { teams: clone(DEFAULT_TEAMS), matches: clone(DEFAULT_MATCHES) };
@@ -136,7 +159,9 @@
   function applyRemoteState(payload) {
     if (pendingLocalWrite) return;
     const remoteTeams = Array.isArray(payload.teams) ? payload.teams : state.teams;
-    const remoteMatches = Array.isArray(payload.matches) ? payload.matches : [];
+    const remoteMatches = migrateLegacyMatchDates(
+      Array.isArray(payload.matches) ? payload.matches : []
+    );
     const remoteState = JSON.stringify({ teams: remoteTeams, matches: remoteMatches });
     const currentState = JSON.stringify({ teams: state.teams, matches: state.matches });
     if (remoteState !== currentState) {
@@ -401,6 +426,14 @@
       month: 'long',
       year: 'numeric'
     }).format(date);
+  }
+
+  function shiftDateKey(dateKey, days) {
+    const match = dateKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return dateKey;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    date.setDate(date.getDate() + days);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
   function getTeamPlayers(team) {
@@ -1398,18 +1431,12 @@
     });
   });
   document.getElementById('prevRoundBtn').addEventListener('click', () => {
-    const dates = getScheduledDates();
-    if (!dates.length) return;
-    const index = dateFilter ? dates.indexOf(dateFilter) : dates.length;
-    dateFilter = index <= 0 ? dates[dates.length - 1] : dates[index - 1];
+    dateFilter = shiftDateKey(dateFilter || todayKey, -1);
     roundFilter = 0;
     renderMatchesFeed();
   });
   document.getElementById('nextRoundBtn').addEventListener('click', () => {
-    const dates = getScheduledDates();
-    if (!dates.length) return;
-    const index = dateFilter ? dates.indexOf(dateFilter) : -1;
-    dateFilter = index < 0 || index >= dates.length - 1 ? dates[0] : dates[index + 1];
+    dateFilter = shiftDateKey(dateFilter || todayKey, 1);
     roundFilter = 0;
     renderMatchesFeed();
   });
@@ -1799,8 +1826,7 @@
   // Init
   const now = new Date();
   const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const initialDates = getScheduledDates();
-  dateFilter = initialDates.includes(todayKey) ? todayKey : (initialDates[0] || '');
+  dateFilter = todayKey;
   applyRoleUI();
   renderCurrent();
   if (activeMatchId) {
