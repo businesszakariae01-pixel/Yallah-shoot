@@ -26,25 +26,25 @@
   // 15 matchs à 0 — Vendredi (15:00-17:00) & Samedi (10:00-12:00)
   const DEFAULT_MATCHES = [
     // Journée 1
-    { id: 'm1', round: 1, date: 'Ven 01 Jan', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't2', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm2', round: 1, date: 'Ven 01 Jan', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't3', awayId: 't4', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm3', round: 1, date: 'Sam 02 Jan', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't5', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm1', round: 1, date: 'Ven 25/12/2026', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't2', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm2', round: 1, date: 'Ven 25/12/2026', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't3', awayId: 't4', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm3', round: 1, date: 'Sam 26/12/2026', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't5', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
     // Journée 2
-    { id: 'm4', round: 2, date: 'Ven 08 Jan', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't3', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm5', round: 2, date: 'Ven 08 Jan', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm6', round: 2, date: 'Sam 09 Jan', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't4', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm4', round: 2, date: 'Ven 01/01/2027', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't3', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm5', round: 2, date: 'Ven 01/01/2027', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm6', round: 2, date: 'Sam 02/01/2027', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't4', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
     // Journée 3
-    { id: 'm7', round: 3, date: 'Ven 15 Jan', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm8', round: 3, date: 'Ven 15 Jan', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't4', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm9', round: 3, date: 'Sam 16 Jan', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't3', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm7', round: 3, date: 'Ven 08/01/2027', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm8', round: 3, date: 'Ven 08/01/2027', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't4', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm9', round: 3, date: 'Sam 09/01/2027', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't3', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
     // Journée 4
-    { id: 'm10', round: 4, date: 'Ven 22 Jan', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't4', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm11', round: 4, date: 'Ven 22 Jan', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm12', round: 4, date: 'Sam 23 Jan', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't3', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm10', round: 4, date: 'Ven 15/01/2027', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't4', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm11', round: 4, date: 'Ven 15/01/2027', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm12', round: 4, date: 'Sam 16/01/2027', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't3', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
     // Journée 5
-    { id: 'm13', round: 5, date: 'Ven 29 Jan', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm14', round: 5, date: 'Ven 29 Jan', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't3', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
-    { id: 'm15', round: 5, date: 'Sam 30 Jan', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't4', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] }
+    { id: 'm13', round: 5, date: 'Ven 22/01/2027', time: '15:00', slot: '15:00 - 16:00', pitch: 'Terrain 1', homeId: 't1', awayId: 't6', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm14', round: 5, date: 'Ven 22/01/2027', time: '16:00', slot: '16:00 - 17:00', pitch: 'Terrain 1', homeId: 't2', awayId: 't3', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] },
+    { id: 'm15', round: 5, date: 'Sam 23/01/2027', time: '10:00', slot: '10:00 - 12:00', pitch: 'Terrain 1', homeId: 't4', awayId: 't5', homeScore: null, awayScore: null, status: 'upcoming', phase: 'À venir', elapsedSec: 0, liveStartedAt: null, events: [] }
   ];
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -322,7 +322,8 @@
 
   let selectedAdminTeamId = null;
   let activeTab = 'matchs';
-  let roundFilter = 0; // 0 = all rounds
+  let roundFilter = 0; // kept for compatibility with match creation
+  let dateFilter = '';
   let statusFilter = 'all';
   let searchQuery = '';
   const MATCH_DETAIL_SESSION_KEY = 'mini_ligue_active_match_detail';
@@ -358,6 +359,48 @@
 
   function esc(s) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function getMatchDateKey(match) {
+    const raw = String(match?.date || '').trim();
+    const slash = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (slash) {
+      const [, day, month, year] = slash;
+      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
+    const months = {
+      jan: 1, janvier: 1, fév: 2, fev: 2, février: 2, fevrier: 2,
+      mar: 3, mars: 3, avr: 4, avril: 4, mai: 5, juin: 6,
+      juil: 7, juillet: 7, août: 8, aout: 8, sep: 9, septembre: 9,
+      oct: 10, octobre: 10, nov: 11, novembre: 11, déc: 12, dec: 12, décembre: 12, decembre: 12
+    };
+    const monthMatch = raw.toLowerCase().match(/([^\d\s]+)?\s*(\d{1,2})\s*([a-zéûôàèç]+)/);
+    if (monthMatch) {
+      const day = Number(monthMatch[2]);
+      const month = months[monthMatch[3]];
+      if (day && month) {
+        const year = month >= 1 && month <= 6 ? 2027 : 2026;
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+    }
+    return '';
+  }
+
+  function getScheduledDates() {
+    return [...new Set(state.matches.map(getMatchDateKey).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }
+
+  function formatDateKey(dateKey) {
+    const match = dateKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return 'Toutes les dates';
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    }).format(date);
   }
 
   function getTeamPlayers(team) {
@@ -574,11 +617,14 @@
 
   function renderMatchesFeed() {
     const label = document.getElementById('currentDateLabel');
-    label.textContent = roundFilter === 0 ? 'Toutes les journées • Janvier 2027' : `Journée ${roundFilter} • Mini-Ligue 2027`;
+    label.textContent = dateFilter
+      ? formatDateKey(dateFilter)
+      : 'Toutes les dates';
 
     const q = searchQuery.trim().toLowerCase();
     const filtered = state.matches.filter(m => {
       if (!isAdmin && m.published === false) return false;
+      if (dateFilter && getMatchDateKey(m) !== dateFilter) return false;
       if (roundFilter !== 0 && m.round !== roundFilter) return false;
       if (statusFilter !== 'all' && m.status !== statusFilter) return false;
       if (q) {
@@ -1312,7 +1358,7 @@
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
   document.getElementById('brandHomeBtn').addEventListener('click', () => {
-    roundFilter = 0; statusFilter = 'all'; searchQuery = '';
+    roundFilter = 0; dateFilter = ''; statusFilter = 'all'; searchQuery = '';
     document.getElementById('searchInput').value = '';
     switchTab('matchs'); renderCurrent();
   });
@@ -1352,15 +1398,23 @@
     });
   });
   document.getElementById('prevRoundBtn').addEventListener('click', () => {
-    roundFilter = roundFilter <= 1 ? 5 : roundFilter - 1;
+    const dates = getScheduledDates();
+    if (!dates.length) return;
+    const index = dateFilter ? dates.indexOf(dateFilter) : dates.length;
+    dateFilter = index <= 0 ? dates[dates.length - 1] : dates[index - 1];
+    roundFilter = 0;
     renderMatchesFeed();
   });
   document.getElementById('nextRoundBtn').addEventListener('click', () => {
-    roundFilter = roundFilter >= 5 ? 1 : roundFilter + 1;
+    const dates = getScheduledDates();
+    if (!dates.length) return;
+    const index = dateFilter ? dates.indexOf(dateFilter) : -1;
+    dateFilter = index < 0 || index >= dates.length - 1 ? dates[0] : dates[index + 1];
+    roundFilter = 0;
     renderMatchesFeed();
   });
   document.getElementById('allRoundsBtn').addEventListener('click', () => {
-    roundFilter = 0; renderMatchesFeed();
+    roundFilter = 0; dateFilter = ''; renderMatchesFeed();
   });
 
   /* Open match detail */
@@ -1743,6 +1797,10 @@
   }, true);
 
   // Init
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const initialDates = getScheduledDates();
+  dateFilter = initialDates.includes(todayKey) ? todayKey : (initialDates[0] || '');
   applyRoleUI();
   renderCurrent();
   if (activeMatchId) {
