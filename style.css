@@ -135,6 +135,30 @@ html, body {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
 }
 
+#view-matchs .match-card {
+  min-height: 82px;
+  padding: 16px 12px;
+}
+
+#view-matchs .match-card-featured {
+  min-height: 112px;
+  padding: 20px 14px;
+}
+
+#view-matchs .match-card .team-logo {
+  width: 42px;
+  height: 42px;
+}
+
+#view-matchs .match-card .team-logo-sm {
+  width: 36px;
+  height: 36px;
+}
+
+#view-matchs .match-card span {
+  font-size: 0.78rem;
+}
+
 .match-card-live {
   border-color: rgba(220, 38, 38, 0.22);
 }
