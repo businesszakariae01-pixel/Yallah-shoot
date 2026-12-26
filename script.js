@@ -505,7 +505,21 @@
   function circularTimerSvg(m, size = 56, showSeconds = false) {
     const sec = getMatchSeconds(m);
     const totalSec = 60 * 60; // 2x30' mini-football
-    const pct = Math.min(1, sec / totalSec);
+    let pct;
+    let ringColor = '#00b894';
+    if (m.phase === 'Mi-temps') {
+      pct = Math.min(1, 30 * 60 / totalSec);
+      ringColor = '#eab308';
+    } else if (m.phase === 'Première mi-temps') {
+      pct = Math.min(1, sec / (30 * 60));
+      ringColor = '#00b894';
+    } else if (m.phase === 'Deuxième mi-temps') {
+      pct = Math.min(1, Math.max(0, sec - 30 * 60) / (30 * 60));
+      ringColor = '#00b894';
+    } else {
+      pct = 0;
+      ringColor = '#00b894';
+    }
     const r = (size / 2) - 5;
     const c = 2 * Math.PI * r;
     const offset = c * (1 - pct);
@@ -560,7 +574,7 @@
       <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
         <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">
           <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="#ffffff" stroke="#e5e9ef" stroke-width="3.2"/>
-          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#00b894" stroke-width="3.2"
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="3.2"
             stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
         </svg>
         ${stoppageBadge}
