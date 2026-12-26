@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-63';
+  const APP_DEPLOY_VERSION = '20261226-64';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -574,14 +574,6 @@
       : m.phase === 'Deuxième mi-temps'
         ? sec >= 60 * 60
         : false;
-    let stoppageText = '';
-    if (showSeconds === false && stoppage > 0 && stoppageStarted) {
-      const stoppageBaseSec = m.phase === 'Première mi-temps' ? 30 * 60 : 60 * 60;
-      const elapsed = Math.max(0, sec - stoppageBaseSec);
-      const elapsedMinutes = Math.floor(elapsed / 60);
-      const elapsedSeconds = elapsed % 60;
-      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+15px)] whitespace-nowrap text-[10px] leading-none font-bold pointer-events-none"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
-    }
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
     const goalEvents = (m.events || []).filter(e =>
@@ -630,7 +622,6 @@
             stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
         </svg>
         <span class="absolute ${showSeconds ? 'text-xs' : 'text-[10px]'} font-extrabold text-[#00a383]">${minLabel}</span>
-        ${stoppageText}
         ${goalDots}
       </div>
     `;
@@ -660,10 +651,16 @@
               <img src="${h.logo}" alt="${esc(h.name)}" class="team-logo" />
               <div class="text-xs font-bold text-[#18202c] truncate max-w-full flex items-center justify-center">${esc(h.name)}${hRed}</div>
             </div>
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl font-black text-[#111827]">${m.homeScore ?? 0}</span>
-              ${circularTimerSvg(m, 64, false)}
-              <span class="text-xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
+            <div class="flex flex-col items-center">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl font-black text-[#111827]">${m.homeScore ?? 0}</span>
+                ${circularTimerSvg(m, 64, false)}
+                <span class="text-xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
+              </div>
+              ${getStoppageDisplay(m)}
+              ${m.phase === 'Mi-temps'
+                ? '<div class="h-5 text-[10px] leading-5 font-semibold text-amber-600">Mi-temps</div>'
+                : '<div class="h-5"></div>'}
             </div>
             <div class="flex flex-col items-center gap-1.5 min-w-0">
               <img src="${a.logo}" alt="${esc(a.name)}" class="team-logo" />
