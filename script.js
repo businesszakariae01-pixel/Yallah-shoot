@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-66';
+  const APP_DEPLOY_VERSION = '20261226-67';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -658,7 +658,7 @@
                 <span class="text-xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
               </div>
               ${getStoppageDisplay(m)}
-              <div class="h-5 text-[10px] leading-5 font-semibold ${m.phase === 'Mi-temps' ? 'text-amber-600' : 'text-[#6c7788]'}">${esc(m.phase || 'Première mi-temps')}</div>
+              <div class="h-5"></div>
             </div>
             <div class="flex flex-col items-center gap-1.5 min-w-0">
               <img src="${a.logo}" alt="${esc(a.name)}" class="team-logo" />
@@ -918,7 +918,7 @@
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
           ${getStoppageDisplay(m)}
-          <div class="h-5 mt-0 text-[11px] leading-5 font-semibold text-[#6c7788]">${esc(phaseText)}</div>
+          <div class="h-5 mt-1 text-[11px] leading-5 font-semibold text-[#6c7788]">${esc(phaseText)}</div>
         </div>
         <div class="flex flex-col items-center gap-2 min-w-0">
           <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
