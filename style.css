@@ -168,6 +168,15 @@ html, body {
   font-size: 0.82rem;
 }
 
+#view-matchs .match-card-featured.match-card-live .text-xl {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+#view-matchs .match-card-featured.match-card-live .text-xs {
+  font-size: 0.88rem;
+}
+
 .match-card-live {
   border-color: rgba(24, 32, 44, 0.04);
 }

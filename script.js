@@ -537,7 +537,7 @@
         ? sec >= 60 * 60
         : false;
     const stoppageBadge = stoppage > 0 && stoppageStarted
-      ? `<span class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 rounded-full bg-red-600 text-white text-[8px] leading-4 text-center font-black shadow-sm border border-white">+${stoppage}</span>`
+      ? `<span class="absolute -top-0.5 -right-0.5 min-w-3.5 h-3.5 px-0.5 rounded-full bg-red-600 text-white text-[7px] leading-3.5 text-center font-black shadow-sm border border-white">+${stoppage}</span>`
       : '';
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
