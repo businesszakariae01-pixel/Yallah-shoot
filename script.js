@@ -590,7 +590,7 @@
       const top = size / 2 + r * Math.sin(angle);
       const teamName = esc(getTeam(teamId).name);
       const sideClass = teamId === m.awayId ? 'ring-goal-away' : '';
-      goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">⚽</span>`;
+      goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'"></span>`;
     };
     goalEvents.forEach((event, index) => {
       const minuteValue = getMinuteSortValue(event.minute);
