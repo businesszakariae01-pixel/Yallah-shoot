@@ -736,7 +736,10 @@
     document.getElementById('liveCountBadge').textContent = `${lives.length} En direct`;
     const liveNav = document.querySelector('[data-tab="live"]');
     const liveBadge = document.getElementById('bottomLiveBadge');
-    if (liveNav) liveNav.classList.toggle('has-live', lives.length > 0);
+    if (liveNav) {
+      liveNav.classList.toggle('has-live', lives.length > 0);
+      liveNav.style.color = lives.length > 0 ? '#dc2626' : '';
+    }
     if (liveBadge) liveBadge.classList.toggle('hidden', lives.length === 0);
     const el = document.getElementById('liveMatchesList');
     if (!lives.length) {
