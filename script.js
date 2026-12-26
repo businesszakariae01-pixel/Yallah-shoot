@@ -492,28 +492,64 @@
     return stoppage > 0 && regulationSec !== null ? Math.min(sec, regulationSec) : sec;
   }
 
-  function getStoppageDisplay(m) {
+  function getClockProgress(m, sec = getMatchSeconds(m)) {
+    if (m.phase === 'Mi-temps') return 0.5;
+    if (m.phase === 'Première mi-temps') return Math.min(0.5, sec / (60 * 60));
+    if (m.phase === 'Deuxième mi-temps') return Math.min(1, 0.5 + Math.max(0, sec - 30 * 60) / (60 * 60));
+    return m.status === 'finished' ? 1 : 0;
+  }
+
+  function getStoppageState(m) {
     const sec = getMatchSeconds(m);
     const stoppage = m.phase === 'Première mi-temps'
       ? Math.max(0, Number(m.firstStoppage || 0))
       : m.phase === 'Deuxième mi-temps'
         ? Math.max(0, Number(m.secondStoppage || 0))
         : 0;
-    if (!stoppage) return '<div class="h-5 mt-0"></div>';
     const stoppageStarted = m.phase === 'Première mi-temps'
-      ? sec >= 30 * 60
+      ? stoppage > 0 && sec >= 30 * 60
       : m.phase === 'Deuxième mi-temps'
-        ? sec >= 60 * 60
+        ? stoppage > 0 && sec >= 60 * 60
         : false;
-    if (!stoppageStarted) return '<div class="h-5 mt-0"></div>';
     const baseSec = m.phase === 'Première mi-temps' ? 30 * 60 : 60 * 60;
     const elapsed = Math.max(0, sec - baseSec);
+    return { stoppage, stoppageStarted, elapsed };
+  }
+
+  function getStoppageDisplay(m) {
+    const { stoppage, stoppageStarted, elapsed } = getStoppageState(m);
+    const visible = stoppage > 0 && stoppageStarted;
     const minutes = Math.floor(elapsed / 60);
     const seconds = elapsed % 60;
-    return `<div class="h-5 mt-0 text-[11px] leading-5 font-bold whitespace-nowrap">
-      <span class="text-[#6b7280]">+${minutes}:${String(seconds).padStart(2, '0')}</span>
-      <span class="text-red-600"> / ${stoppage}</span>
+    return `<div data-stoppage-clock class="h-5 mt-0 ${visible ? 'text-[11px] leading-5 font-bold whitespace-nowrap' : ''}">
+      <span data-stoppage-elapsed class="text-[#6b7280]">${visible ? `+${minutes}:${String(seconds).padStart(2, '0')}` : ''}</span>
+      <span data-stoppage-limit class="text-red-600 ${visible ? '' : 'hidden'}">${visible ? ` / ${stoppage}` : ''}</span>
     </div>`;
+  }
+
+  function updateMatchDetailClock(m) {
+    const scoreboard = document.getElementById('detailScoreboard');
+    const label = scoreboard.querySelector('[data-clock-label]');
+    if (!label) return;
+
+    label.textContent = formatClock(getClockDisplaySeconds(m));
+    const ring = scoreboard.querySelector('[data-clock-ring]');
+    const circumference = Number(ring.getAttribute('stroke-dasharray'));
+    ring.setAttribute('stroke-dashoffset', (circumference * (1 - getClockProgress(m))).toFixed(1));
+
+    const { stoppage, stoppageStarted, elapsed } = getStoppageState(m);
+    const visible = stoppage > 0 && stoppageStarted;
+    const stoppageElapsed = scoreboard.querySelector('[data-stoppage-elapsed]');
+    const stoppageLimit = scoreboard.querySelector('[data-stoppage-limit]');
+    stoppageElapsed.textContent = visible
+      ? `+${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
+      : '';
+    stoppageLimit.textContent = visible ? ` / ${stoppage}` : '';
+    stoppageLimit.classList.toggle('hidden', !visible);
+    scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('text-[11px]', visible);
+    scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('leading-5', visible);
+    scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('font-bold', visible);
+    scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('whitespace-nowrap', visible);
   }
 
   function getMatchMinuteLabel(m, minuteValue) {
@@ -556,28 +592,15 @@
 
   function circularTimerSvg(m, size = 56, showSeconds = false) {
     const sec = getMatchSeconds(m);
-    const totalSec = 60 * 60; // 2x30' mini-football
-    let pct;
     let ringColor = '#00b894';
     if (m.phase === 'Mi-temps') {
-      pct = 0.5;
       ringColor = '#eab308';
     } else if (m.phase === 'Première mi-temps') {
-      pct = Math.min(0.5, sec / totalSec);
-      ringColor = '#00b894';
-    } else if (m.phase === 'Deuxième mi-temps') {
-      pct = Math.min(1, 0.5 + Math.max(0, sec - 30 * 60) / totalSec);
-      ringColor = '#00b894';
-    } else if (m.status === 'finished') {
-      pct = 1;
-      ringColor = '#00b894';
-    } else {
-      pct = 0;
       ringColor = '#00b894';
     }
     const r = (size / 2) - 1.5;
     const c = 2 * Math.PI * r;
-    const offset = c * (1 - pct);
+    const offset = c * (1 - getClockProgress(m, sec));
     const minLabel = showSeconds ? formatClock(getClockDisplaySeconds(m)) : getCurrentMinuteLabel(m);
     const stoppage = m.phase === 'Première mi-temps'
       ? Math.max(0, Number(m.firstStoppage || 0))
@@ -633,10 +656,10 @@
       <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
         <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">
           <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="#ffffff" stroke="#e5e9ef" stroke-width="1.8"/>
-          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="1.8"
+          <circle data-clock-ring cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="1.8"
             stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
         </svg>
-        <span class="absolute ${showSeconds ? 'text-xs' : 'text-[10px]'} font-extrabold text-[#00a383]">${minLabel}</span>
+        <span data-clock-label class="absolute ${showSeconds ? 'text-xs' : 'text-[10px]'} font-extrabold text-[#00a383]">${minLabel}</span>
         ${goalDots}
       </div>
     `;
@@ -918,8 +941,6 @@
       : `Mini-Ligue • Journée ${m.round}`;
 
     const hasScore = m.status === 'live' || m.status === 'finished';
-    const phaseText = m.status === 'upcoming' ? `${m.date} • ${m.slot}` : m.status === 'finished' ? 'Terminé' : (m.phase || 'Première mi-temps');
-
     document.getElementById('detailScoreboard').innerHTML = `
       <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
         <div class="flex flex-col items-center gap-2 min-w-0">
@@ -932,6 +953,7 @@
             ${circularTimerSvg(m, 82, m.status === 'live')}
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
+          ${m.status === 'live' ? `<div class="text-[11px] font-semibold text-[#6c7788] mt-1.5">${esc(m.phase || 'Première mi-temps')}</div>` : ''}
           ${getStoppageDisplay(m)}
         </div>
         <div class="flex flex-col items-center gap-2 min-w-0">
@@ -1659,30 +1681,7 @@
     if (activeMatchId) {
       const m = state.matches.find(x => x.id === activeMatchId);
       if (m && m.status === 'live' && m.phase !== 'Mi-temps') {
-        const h = getTeam(m.homeId), a = getTeam(m.awayId);
-        const hRed = hasRedCard(m, h.id) ? '<span class="card-icon card-red ml-1"></span>' : '';
-        const aRed = hasRedCard(m, a.id) ? '<span class="card-icon card-red ml-1"></span>' : '';
-        document.getElementById('detailScoreboard').innerHTML = `
-          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
-            <div class="flex flex-col items-center gap-2 min-w-0">
-              <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(h.name)}${hRed}</div>
-              <img src="${h.logo}" alt="${esc(h.name)}" class="team-logo team-logo-lg" />
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="flex items-center gap-3">
-                <span class="text-3xl font-black text-[#111827]">${m.homeScore ?? 0}</span>
-                ${circularTimerSvg(m, 82, true)}
-                <span class="text-3xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
-              </div>
-              <div class="text-[11px] font-semibold text-[#6c7788] mt-1.5">${esc(m.phase || 'Première mi-temps')}</div>
-              ${getStoppageDisplay(m)}
-            </div>
-            <div class="flex flex-col items-center gap-2 min-w-0">
-              <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
-              <img src="${a.logo}" alt="${esc(a.name)}" class="team-logo team-logo-lg" />
-            </div>
-          </div>
-        `;
+        updateMatchDetailClock(m);
       }
     }
     renderMatchesFeed();
