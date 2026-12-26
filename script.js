@@ -15,7 +15,7 @@
   let pendingLocalWrite = 0;
 
   const DEFAULT_TEAMS = [
-    { id: 't1', name: 'Dream Team',     code: 'DRM', color: '#155e4d', logo: 'images/dream-team.jpg' },
+    { id: 't1', name: 'Dream Team',     code: 'DRM', color: '#155e4d', logo: 'images/dream-team.jpg', players: [] },
     { id: 't2', name: "IORI'S",         code: 'IOR', color: '#0c4a6e', logo: 'images/ioris.jpg' },
     { id: 't3', name: 'Golden Fang FC', code: 'GFG', color: '#166534', logo: 'images/golden-fang.jpg' },
     { id: 't4', name: 'Blaugrana',      code: 'BLG', color: '#1e3a8a', logo: 'images/blaugrana.jpg' },
@@ -356,6 +356,12 @@
 
   function esc(s) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function getTeamPlayers(team) {
+    return Array.isArray(team?.players)
+      ? team.players.map(player => String(player).trim()).filter(Boolean)
+      : [];
   }
 
   function getTeam(id) {
@@ -882,9 +888,16 @@
           <div class="bg-white rounded-2xl p-3.5 border border-black/5 space-y-2.5 text-center">
             <img src="${t.logo}" alt="${esc(t.name)}" class="team-logo mx-auto" />
             <div class="text-xs font-bold text-[#18202c]">${esc(t.name)}</div>
-            <div class="text-[10px] text-[#6c7788] bg-[#f3f5f8] rounded-lg py-2 px-2">
-              Format 5 vs 5<br/>1 Gardien + 4 Joueurs
-            </div>
+            ${getTeamPlayers(t).length
+              ? `<div class="space-y-1 text-left">${getTeamPlayers(t).map((player, index) => `
+                  <div class="flex items-center gap-2 rounded-lg bg-[#f3f5f8] px-2 py-1.5">
+                    <span class="w-5 h-5 shrink-0 rounded-full bg-[#111827] text-white text-[9px] font-black flex items-center justify-center">${index + 1}</span>
+                    <span class="text-[11px] font-semibold text-[#18202c] truncate">${esc(player)}</span>
+                  </div>
+                `).join('')}</div>`
+              : `<div class="text-[10px] text-[#6c7788] bg-[#f3f5f8] rounded-lg py-2 px-2">
+                  Aucun joueur ajouté
+                </div>`}
           </div>
         `).join('')}
       </div>
@@ -897,6 +910,9 @@
       return;
     }
     const curMin = Math.max(1, Math.floor(getMatchSeconds(m) / 60) || 1);
+    const selectedTeam = selectedAdminTeamId === a.id ? a : h;
+    const selectedPlayers = getTeamPlayers(selectedTeam);
+    const playerOptions = selectedPlayers.map(player => `<option value="${esc(player)}">${esc(player)}</option>`).join('');
     const evIconTxt = tp => tp === 'goal' ? '⚽' : tp === 'penalty_missed' ? '❌ Penalty raté' : tp === 'var_no_goal' ? '🟠 VAR' : tp === 'yellow' ? '🟨' : tp === 'yellow_red' ? '🟨🟥' : tp === 'red' ? '🟥' : tp === 'sub' ? '⇄' : '⏸';
     document.getElementById('dtab-admin').innerHTML = `
       <div class="space-y-3">
@@ -958,7 +974,10 @@
             </select>
           </div>
           <div class="grid grid-cols-[1fr_72px] gap-2">
-            <input id="admPlayer" type="text" placeholder="Nom du joueur / buteur" class="rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs" />
+            <select id="admPlayer" class="rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs">
+              <option value="">Choisir un joueur</option>
+              ${playerOptions}
+            </select>
             <input id="admMinute" type="number" min="1" max="120" value="${curMin}" placeholder="Min" class="rounded-xl bg-[#f3f5f8] px-2 py-2 text-xs text-center font-bold" />
           </div>
 
@@ -980,7 +999,10 @@
           </div>
 
           <div id="admSubWrap" class="hidden space-y-2">
-            <input id="admSubPlayer" type="text" placeholder="Joueur sortant" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs" />
+            <select id="admSubPlayer" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2 text-xs">
+              <option value="">Joueur sortant</option>
+              ${playerOptions}
+            </select>
             <label class="flex items-center gap-2 text-xs text-[#4b5563] cursor-pointer px-1">
               <input id="admInjured" type="checkbox" class="rounded accent-red-500" />
               <span>Sortie sur blessure (<span class="text-red-600 font-bold">+</span>)</span>
@@ -1012,6 +1034,15 @@
       btn.addEventListener('click', () => {
         selectedAdminTeamId = btn.dataset.pickTeam;
         document.getElementById('admTeam').value = selectedAdminTeamId;
+        const pickedTeam = getTeam(selectedAdminTeamId);
+        const pickedPlayers = getTeamPlayers(pickedTeam);
+        const options = pickedPlayers
+          .map(player => `<option value="${esc(player)}">${esc(player)}</option>`)
+          .join('');
+        const playerSelect = document.getElementById('admPlayer');
+        const subSelect = document.getElementById('admSubPlayer');
+        playerSelect.innerHTML = '<option value="">Choisir un joueur</option>' + options;
+        subSelect.innerHTML = '<option value="">Joueur sortant</option>' + options;
         document.querySelectorAll('.adm-team-btn').forEach(b => {
           const active = b.dataset.pickTeam === selectedAdminTeamId;
           b.className = `adm-team-btn flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold border-2 cursor-pointer transition ${active ? 'border-[#00b894] bg-emerald-50 text-[#007a62]' : 'border-transparent bg-[#f3f5f8] text-[#4b5563]'}`;
@@ -1276,6 +1307,7 @@
     document.getElementById('editTeamId').value = t.id;
     document.getElementById('editTeamNameInput').value = t.name;
     document.getElementById('editTeamLogoPreview').src = t.logo;
+    document.getElementById('editTeamPlayersInput').value = getTeamPlayers(t).join('\n');
     teamModal.classList.remove('hidden');
   });
   document.getElementById('closeTeamModal').addEventListener('click', () => teamModal.classList.add('hidden'));
@@ -1291,6 +1323,10 @@
     const name = document.getElementById('editTeamNameInput').value.trim();
     if (name) t.name = name;
     t.logo = document.getElementById('editTeamLogoPreview').src;
+    t.players = document.getElementById('editTeamPlayersInput').value
+      .split(/\r?\n/)
+      .map(player => player.trim())
+      .filter(Boolean);
     saveState();
     renderCurrent();
     teamModal.classList.add('hidden');

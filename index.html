@@ -266,7 +266,7 @@
 
     <!-- ==================== TEAM EDIT MODAL ==================== -->
     <div id="teamModal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="bg-white rounded-2xl w-full max-w-sm max-h-[calc(100vh-2rem)] overflow-y-auto shadow-2xl">
         <div class="px-4 py-3 border-b border-black/8 flex items-center justify-between">
           <h3 class="font-bold text-sm text-[#111827]">Modifier l'équipe</h3>
           <button type="button" id="closeTeamModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center cursor-pointer">✕</button>
@@ -283,6 +283,11 @@
           <div>
             <label class="text-xs font-bold text-[#4b5563] block mb-1">Nom de l'équipe</label>
             <input id="editTeamNameInput" type="text" class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#00b894]" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-[#4b5563] block mb-1">Liste des joueurs</label>
+            <textarea id="editTeamPlayersInput" rows="5" placeholder="Un joueur par ligne&#10;Ahmed Amine&#10;Youssef El Idrissi&#10;..." class="w-full rounded-xl bg-[#f3f5f8] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b894] resize-none"></textarea>
+            <p class="text-[10px] text-[#6c7788] mt-1">Les noms apparaîtront automatiquement lors de l'ajout d'un but ou d'un carton.</p>
           </div>
           <button type="button" id="saveTeamBtn" class="w-full py-2.5 rounded-xl bg-[#00b894] hover:bg-[#00997b] text-white text-sm font-bold cursor-pointer transition">Enregistrer</button>
         </div>
@@ -428,6 +433,6 @@
     <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none w-[90%] max-w-[420px]"></div>
   </div>
 
-  <script src="script.js?v=20261225-6"></script>
+  <script src="script.js?v=20261226-1"></script>
 </body>
 </html>
