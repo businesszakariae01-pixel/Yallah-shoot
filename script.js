@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-56';
+  const APP_DEPLOY_VERSION = '20261226-57';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
