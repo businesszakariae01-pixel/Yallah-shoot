@@ -654,7 +654,7 @@
             <div class="flex flex-col items-center">
               <div class="flex items-center gap-2.5">
                 <span class="text-xl font-black text-[#111827]">${m.homeScore ?? 0}</span>
-                ${circularTimerSvg(m, 64, false)}
+                ${circularTimerSvg(m, 64, true)}
                 <span class="text-xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
               </div>
               ${getStoppageDisplay(m)}
@@ -1660,6 +1660,7 @@
                 <span class="text-3xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
               </div>
               <div class="text-[11px] font-semibold text-[#6c7788] mt-1.5">${esc(m.phase || 'Première mi-temps')}</div>
+              ${getStoppageDisplay(m)}
             </div>
             <div class="flex flex-col items-center gap-2 min-w-0">
               <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
