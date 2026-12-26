@@ -471,13 +471,13 @@
       : m.phase === 'Deuxième mi-temps'
         ? Math.max(0, Number(m.secondStoppage || 0))
         : 0;
-    if (!stoppage) return '';
+    if (!stoppage) return '<div class="h-4 mt-1"></div>';
     const stoppageStarted = m.phase === 'Première mi-temps'
       ? sec >= 30 * 60
       : m.phase === 'Deuxième mi-temps'
         ? sec >= 60 * 60
         : false;
-    if (!stoppageStarted) return '';
+    if (!stoppageStarted) return '<div class="h-4 mt-1"></div>';
     const baseSec = m.phase === 'Première mi-temps' ? 30 * 60 : 60 * 60;
     const elapsed = Math.max(0, sec - baseSec);
     const minutes = Math.floor(elapsed / 60);
@@ -899,7 +899,7 @@
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
           ${getStoppageDisplay(m)}
-          <div class="text-[11px] font-semibold text-[#6c7788] mt-1">${esc(phaseText)}</div>
+          <div class="h-4 mt-1 text-[11px] leading-4 font-semibold text-[#6c7788]">${esc(phaseText)}</div>
         </div>
         <div class="flex flex-col items-center gap-2 min-w-0">
           <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
