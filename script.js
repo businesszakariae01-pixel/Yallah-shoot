@@ -543,7 +543,7 @@
       const elapsed = Math.max(0, sec - stoppageBaseSec);
       const elapsedMinutes = Math.floor(elapsed / 60);
       const elapsedSeconds = elapsed % 60;
-      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+11px)] whitespace-nowrap text-[10px] leading-none font-bold"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
+      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+4px)] whitespace-nowrap text-[10px] leading-none font-bold"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
     }
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
@@ -874,7 +874,7 @@
             ${circularTimerSvg(m, 82, m.status === 'live')}
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
-          <div class="text-[11px] font-semibold text-[#6c7788] mt-4">${esc(phaseText)}</div>
+          <div class="text-[11px] font-semibold text-[#6c7788] mt-8">${esc(phaseText)}</div>
         </div>
         <div class="flex flex-col items-center gap-2 min-w-0">
           <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
