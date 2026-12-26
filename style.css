@@ -181,6 +181,11 @@ html, body {
   border-color: rgba(24, 32, 44, 0.04);
 }
 
+#view-live .match-card-live {
+  min-height: 116px;
+  padding: 18px 14px;
+}
+
 .match-card-finished {
   border-color: rgba(24, 32, 44, 0.04);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);

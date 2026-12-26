@@ -795,7 +795,7 @@
       `;
       return;
     }
-    el.innerHTML = lives.map(renderMatchCard).join('');
+    el.innerHTML = `<div class="space-y-2">${lives.map(renderMatchCard).join('')}</div>`;
   }
 
   function computeStandings() {
