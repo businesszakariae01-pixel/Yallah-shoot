@@ -448,6 +448,10 @@ html, body {
   color: var(--mint-dark);
 }
 
+.bnav-btn.has-live {
+  color: #dc2626;
+}
+
 /* Standings table */
 .stand-table th {
   font-size: 0.68rem;

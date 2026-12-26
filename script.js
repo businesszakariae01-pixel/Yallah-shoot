@@ -731,7 +731,11 @@
 
   function renderLiveView() {
     const lives = state.matches.filter(m => m.status === 'live' && (isAdmin || m.published !== false));
-    document.getElementById('liveCountBadge').textContent = `${lives.length} Live`;
+    document.getElementById('liveCountBadge').textContent = `${lives.length} En direct`;
+    const liveNav = document.querySelector('[data-tab="live"]');
+    const liveBadge = document.getElementById('bottomLiveBadge');
+    if (liveNav) liveNav.classList.toggle('has-live', lives.length > 0);
+    if (liveBadge) liveBadge.classList.toggle('hidden', lives.length === 0);
     const el = document.getElementById('liveMatchesList');
     if (!lives.length) {
       el.innerHTML = `
