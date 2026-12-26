@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-60';
+  const APP_DEPLOY_VERSION = '20261226-61';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -602,10 +602,10 @@
       const teamName = esc(getTeam(teamId).name);
       const sideClass = teamId === m.awayId ? 'ring-goal-away' : '';
       goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+        <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
           <polygon points="12,6.2 16.4,9.4 14.7,14.7 9.3,14.7 7.6,9.4" fill="#1f2937"/>
-          <path d="M12 6.2V2.2M16.4 9.4l4.2-1.3M14.7 14.7l2.8 3.8M9.3 14.7l-2.8 3.8M7.6 9.4l-4.2-1.3M2.2 12l5.4-2.6M21.8 12l-5.4-2.6" fill="none" stroke="#1f2937" stroke-width="1"/>
+          <path d="M12 6.2V2.2M16.4 9.4l4.2-1.3M14.7 14.7l2.8 3.8M9.3 14.7l-2.8 3.8M7.6 9.4l-4.2-1.3M2.2 12l5.4-2.6M21.8 12l-5.4-2.6" fill="none" stroke="#1f2937" stroke-width="1.2"/>
         </svg>
       </span>`;
     };
