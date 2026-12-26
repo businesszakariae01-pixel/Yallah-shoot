@@ -352,6 +352,8 @@
   let statusFilter = 'all';
   let searchQuery = '';
   const MATCH_DETAIL_SESSION_KEY = 'mini_ligue_active_match_detail';
+  const PAGE_SCROLL_KEY = 'mini_ligue_page_scroll';
+  const DETAIL_SCROLL_KEY = 'mini_ligue_detail_scroll';
   let activeMatchId = null;
   let activeDetailTab = 'events';
   try {
@@ -861,6 +863,10 @@
     document.getElementById('matchDetailView').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     renderMatchDetail();
+    const savedDetailScroll = Number(sessionStorage.getItem(DETAIL_SCROLL_KEY) || 0);
+    requestAnimationFrame(() => {
+      document.getElementById('matchDetailView').scrollTop = savedDetailScroll;
+    });
   }
 
   function closeMatchDetail() {
@@ -1443,6 +1449,11 @@
   }
 
   function switchTab(tab) {
+    try {
+      const pageScroll = JSON.parse(sessionStorage.getItem(PAGE_SCROLL_KEY) || '{}');
+      pageScroll[activeTab] = window.scrollY;
+      sessionStorage.setItem(PAGE_SCROLL_KEY, JSON.stringify(pageScroll));
+    } catch (e) {}
     activeTab = tab;
     try { localStorage.setItem('mini_ligue_active_tab', tab); } catch (e) {}
     ['matchs', 'live', 'classement', 'equipes', 'plus'].forEach(t => {
@@ -1451,7 +1462,12 @@
     document.querySelectorAll('.bnav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    let savedScroll = 0;
+    try {
+      const pageScroll = JSON.parse(sessionStorage.getItem(PAGE_SCROLL_KEY) || '{}');
+      savedScroll = Number(pageScroll[tab] || 0);
+    } catch (e) {}
+    requestAnimationFrame(() => window.scrollTo({ top: savedScroll, behavior: 'auto' }));
   }
 
   /* Navigation & Filter Events */
@@ -1913,7 +1929,37 @@
     document.body.style.overflow = 'hidden';
     renderMatchDetail();
     saveActiveMatchView();
+    const savedDetailScroll = Number(sessionStorage.getItem(DETAIL_SCROLL_KEY) || 0);
+    requestAnimationFrame(() => {
+      document.getElementById('matchDetailView').scrollTop = savedDetailScroll;
+    });
   }
+  let scrollSaveTimer = null;
+  window.addEventListener('scroll', () => {
+    if (document.getElementById('matchDetailView')?.classList.contains('hidden') === false) return;
+    if (scrollSaveTimer) return;
+    scrollSaveTimer = setTimeout(() => {
+      try {
+        const pageScroll = JSON.parse(sessionStorage.getItem(PAGE_SCROLL_KEY) || '{}');
+        pageScroll[activeTab] = window.scrollY;
+        sessionStorage.setItem(PAGE_SCROLL_KEY, JSON.stringify(pageScroll));
+      } catch (e) {}
+      scrollSaveTimer = null;
+    }, 80);
+  }, { passive: true });
+  document.getElementById('matchDetailView').addEventListener('scroll', () => {
+    try {
+      sessionStorage.setItem(DETAIL_SCROLL_KEY, String(document.getElementById('matchDetailView').scrollTop));
+    } catch (e) {}
+  }, { passive: true });
+  window.addEventListener('beforeunload', () => {
+    try {
+      const pageScroll = JSON.parse(sessionStorage.getItem(PAGE_SCROLL_KEY) || '{}');
+      pageScroll[activeTab] = window.scrollY;
+      sessionStorage.setItem(PAGE_SCROLL_KEY, JSON.stringify(pageScroll));
+      sessionStorage.setItem(DETAIL_SCROLL_KEY, String(document.getElementById('matchDetailView').scrollTop));
+    } catch (e) {}
+  });
   if (SYNC_URL) {
     startFirebaseLiveStream();
     syncSharedState();
