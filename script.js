@@ -603,7 +603,7 @@
 
     if (m.status === 'live') {
       return `
-        <div class="match-card" data-open-match="${m.id}">
+        <div class="match-card match-card-featured match-card-live" data-open-match="${m.id}">
           <div class="flex justify-center mb-1.5">
             <span class="live-pill"><span class="pulse-dot"></span>Live</span>
           </div>
@@ -636,7 +636,7 @@
 
     const isFinished = m.status === 'finished';
     return `
-      <div class="match-card" data-open-match="${m.id}">
+      <div class="match-card ${isFinished ? 'match-card-featured match-card-finished' : ''}" data-open-match="${m.id}">
         <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div class="flex items-center justify-end gap-2 min-w-0">
             <span class="text-xs font-bold text-[#18202c] truncate flex items-center">${esc(h.name)}${hRed}</span>

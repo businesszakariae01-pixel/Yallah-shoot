@@ -126,6 +126,21 @@ html, body {
 }
 .match-card:hover {
   transform: translateY(-1px);
+}
+
+.match-card-featured {
+  padding: 18px 14px;
+  border-radius: 18px;
+  border-width: 1.5px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+}
+
+.match-card-live {
+  border-color: rgba(220, 38, 38, 0.22);
+}
+
+.match-card-finished {
+  border-color: rgba(0, 184, 148, 0.18);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
 
