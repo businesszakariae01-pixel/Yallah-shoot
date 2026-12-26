@@ -543,7 +543,7 @@
       const elapsed = Math.max(0, sec - stoppageBaseSec);
       const elapsedMinutes = Math.floor(elapsed / 60);
       const elapsedSeconds = elapsed % 60;
-      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+5px)] whitespace-nowrap text-[8px] leading-none font-bold"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
+      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+11px)] whitespace-nowrap text-[8px] leading-none font-bold"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
     }
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
