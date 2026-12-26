@@ -508,13 +508,16 @@
     let pct;
     let ringColor = '#00b894';
     if (m.phase === 'Mi-temps') {
-      pct = Math.min(1, 30 * 60 / totalSec);
+      pct = 1;
       ringColor = '#eab308';
     } else if (m.phase === 'Première mi-temps') {
       pct = Math.min(1, sec / (30 * 60));
       ringColor = '#00b894';
     } else if (m.phase === 'Deuxième mi-temps') {
       pct = Math.min(1, Math.max(0, sec - 30 * 60) / (30 * 60));
+      ringColor = '#00b894';
+    } else if (m.status === 'finished') {
+      pct = 1;
       ringColor = '#00b894';
     } else {
       pct = 0;
