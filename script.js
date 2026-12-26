@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-62';
+  const APP_DEPLOY_VERSION = '20261226-63';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -580,7 +580,7 @@
       const elapsed = Math.max(0, sec - stoppageBaseSec);
       const elapsedMinutes = Math.floor(elapsed / 60);
       const elapsedSeconds = elapsed % 60;
-      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+15px)] whitespace-nowrap text-[10px] leading-none font-bold"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
+      stoppageText = `<span class="absolute left-1/2 -translate-x-1/2 top-[calc(100%+15px)] whitespace-nowrap text-[10px] leading-none font-bold pointer-events-none"><span class="text-[#6b7280]">+${elapsedMinutes}:${String(elapsedSeconds).padStart(2, '0')}</span><span class="text-red-600"> / ${stoppage}</span></span>`;
     }
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
