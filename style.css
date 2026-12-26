@@ -55,12 +55,7 @@ html, body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #111827 0 18%, transparent 19%),
-    radial-gradient(circle at 50% 14%, #111827 0 9%, transparent 10%),
-    radial-gradient(circle at 15% 64%, #111827 0 9%, transparent 10%),
-    radial-gradient(circle at 85% 64%, #111827 0 9%, transparent 10%),
-    #ffffff;
+  background: #ffffff;
   border: 1.5px solid #00b894;
   display: inline-flex;
   align-items: center;

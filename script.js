@@ -590,7 +590,13 @@
       const top = size / 2 + r * Math.sin(angle);
       const teamName = esc(getTeam(teamId).name);
       const sideClass = teamId === m.awayId ? 'ring-goal-away' : '';
-      goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'"></span>`;
+      goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#111827" stroke-width="1.4"/>
+          <polygon points="12,6.4 16.2,9.5 14.6,14.5 9.4,14.5 7.8,9.5" fill="#111827"/>
+          <path d="M12 6.4V2.3M16.2 9.5l4.1-1.3M14.6 14.5l2.7 3.7M9.4 14.5l-2.7 3.7M7.8 9.5l-4.1-1.3" fill="none" stroke="#111827" stroke-width="1.15"/>
+        </svg>
+      </span>`;
     };
     goalEvents.forEach((event, index) => {
       const minuteValue = getMinuteSortValue(event.minute);
