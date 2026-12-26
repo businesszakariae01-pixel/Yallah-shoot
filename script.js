@@ -603,10 +603,8 @@
 
     if (m.status === 'live') {
       return `
-        <div class="match-card match-card-featured match-card-live" data-open-match="${m.id}">
-          <div class="flex justify-center mb-1.5">
-            <span class="live-pill"><span class="pulse-dot"></span>Live</span>
-          </div>
+        <div class="match-card match-card-featured match-card-live relative" data-open-match="${m.id}">
+          <span class="live-pill absolute left-1/2 -translate-x-1/2 -top-2.5"><span class="pulse-dot"></span>Live</span>
           <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div class="flex flex-col items-center gap-1.5 min-w-0">
               <img src="${h.logo}" alt="${esc(h.name)}" class="team-logo" />
