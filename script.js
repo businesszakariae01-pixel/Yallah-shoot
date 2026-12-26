@@ -523,7 +523,7 @@
       pct = 0;
       ringColor = '#00b894';
     }
-    const r = (size / 2) - 5;
+    const r = (size / 2) - 3.5;
     const c = 2 * Math.PI * r;
     const offset = c * (1 - pct);
     const minLabel = showSeconds ? formatClock(sec) : getCurrentMinuteLabel(m);
@@ -576,8 +576,8 @@
     return `
       <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
         <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">
-          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="#ffffff" stroke="#e5e9ef" stroke-width="3.2"/>
-          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="3.2"
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="#ffffff" stroke="#e5e9ef" stroke-width="2.2"/>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="2.2"
             stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
         </svg>
         ${stoppageBadge}
