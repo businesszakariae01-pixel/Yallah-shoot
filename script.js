@@ -495,9 +495,8 @@
       return extra ? `30+${extra}` : '30';
     }
     if (m.phase === 'Deuxième mi-temps') {
-      if (sec < 60 * 60) return String(Math.max(30, Math.floor(sec / 60) || 30));
-      const extra = Math.max(0, Math.floor((sec - 60 * 60) / 60));
-      return extra ? `60+${extra}` : '60';
+      const secondMinute = 30 + Math.floor(Math.max(0, sec - 30 * 60) / 60);
+      return sec < 60 * 60 ? String(Math.min(59, secondMinute)) : '60';
     }
     return String(Math.max(1, Math.floor(sec / 60) || 1));
   }
