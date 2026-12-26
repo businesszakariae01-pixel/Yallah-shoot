@@ -516,12 +516,12 @@
     return { stoppage, stoppageStarted, elapsed };
   }
 
-  function getStoppageDisplay(m) {
+  function getStoppageDisplay(m, separateFromClock = false) {
     const { stoppage, stoppageStarted, elapsed } = getStoppageState(m);
     const visible = stoppage > 0 && stoppageStarted;
     const minutes = Math.floor(elapsed / 60);
     const seconds = elapsed % 60;
-    return `<div data-stoppage-clock class="h-5 mt-0 ${visible ? 'text-[11px] leading-5 font-bold whitespace-nowrap' : ''}">
+    return `<div data-stoppage-clock class="h-5 ${separateFromClock ? 'mt-1.5' : 'mt-0'} ${visible ? 'text-[11px] leading-5 font-bold whitespace-nowrap' : ''}">
       <span data-stoppage-elapsed class="text-[#6b7280]">${visible ? `+${minutes}:${String(seconds).padStart(2, '0')}` : ''}</span>
       <span data-stoppage-limit class="text-red-600 ${visible ? '' : 'hidden'}">${visible ? ` / ${stoppage}` : ''}</span>
     </div>`;
@@ -695,7 +695,7 @@
                 ${circularTimerSvg(m, 64, true)}
                 <span class="text-xl font-black text-[#111827]">${m.awayScore ?? 0}</span>
               </div>
-              ${getStoppageDisplay(m)}
+              ${getStoppageDisplay(m, true)}
               <div class="h-5"></div>
             </div>
             <div class="flex flex-col items-center gap-1.5 min-w-0">
