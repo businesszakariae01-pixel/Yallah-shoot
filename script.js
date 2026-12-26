@@ -477,6 +477,21 @@
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
+  function getClockDisplaySeconds(m) {
+    const sec = getMatchSeconds(m);
+    const stoppage = m.phase === 'Première mi-temps'
+      ? Number(m.firstStoppage || 0)
+      : m.phase === 'Deuxième mi-temps'
+        ? Number(m.secondStoppage || 0)
+        : 0;
+    const regulationSec = m.phase === 'Première mi-temps'
+      ? 30 * 60
+      : m.phase === 'Deuxième mi-temps'
+        ? 60 * 60
+        : null;
+    return stoppage > 0 && regulationSec !== null ? Math.min(sec, regulationSec) : sec;
+  }
+
   function getStoppageDisplay(m) {
     const sec = getMatchSeconds(m);
     const stoppage = m.phase === 'Première mi-temps'
@@ -563,7 +578,7 @@
     const r = (size / 2) - 1.5;
     const c = 2 * Math.PI * r;
     const offset = c * (1 - pct);
-    const minLabel = showSeconds ? formatClock(sec) : getCurrentMinuteLabel(m);
+    const minLabel = showSeconds ? formatClock(getClockDisplaySeconds(m)) : getCurrentMinuteLabel(m);
     const stoppage = m.phase === 'Première mi-temps'
       ? Math.max(0, Number(m.firstStoppage || 0))
       : m.phase === 'Deuxième mi-temps'
