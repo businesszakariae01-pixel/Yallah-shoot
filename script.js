@@ -1,4 +1,15 @@
 (function () {
+  const APP_DEPLOY_VERSION = '20261226-56';
+  const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
+  try {
+    const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
+    if (oldVersion && oldVersion !== APP_DEPLOY_VERSION) {
+      localStorage.setItem(DEPLOY_VERSION_KEY, APP_DEPLOY_VERSION);
+      window.location.reload();
+      return;
+    }
+    localStorage.setItem(DEPLOY_VERSION_KEY, APP_DEPLOY_VERSION);
+  } catch (e) {}
   const STORAGE_KEY = 'mini_ligue_yalla_v1';
   const LIVE_SYNC_URL = 'https://yallah-shoot-default-rtdb.firebaseio.com/state.json';
   const LIVE_MATCHES_URL = 'https://yallah-shoot-default-rtdb.firebaseio.com/state/matches.json';
