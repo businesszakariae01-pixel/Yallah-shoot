@@ -114,6 +114,14 @@ html, body {
   font-weight: 700;
 }
 
+#view-matchs .group-header {
+  min-height: 52px;
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+}
+
 /* Match Card */
 .match-card {
   background: #ffffff;
@@ -136,13 +144,13 @@ html, body {
 }
 
 #view-matchs .match-card {
-  min-height: 96px;
-  padding: 18px 14px;
+  min-height: 88px;
+  padding: 14px 12px;
 }
 
 #view-matchs .match-card-featured {
-  min-height: 124px;
-  padding: 22px 16px;
+  min-height: 116px;
+  padding: 18px 14px;
 }
 
 #view-matchs .match-card .team-logo {
@@ -156,7 +164,7 @@ html, body {
 }
 
 #view-matchs .match-card span {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .match-card-live {

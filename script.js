@@ -697,6 +697,7 @@
 
     const groups = {};
     filtered.forEach(m => {
+      if (m.status === 'live') return;
       const competition = m.competition === 'friendly' ? 'friendly' : 'league';
       const key = `${competition}:${m.round || 1}`;
       if (!groups[key]) groups[key] = [];
