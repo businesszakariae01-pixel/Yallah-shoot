@@ -1,5 +1,5 @@
 (function () {
-  const APP_DEPLOY_VERSION = '20261226-59';
+  const APP_DEPLOY_VERSION = '20261226-60';
   const DEPLOY_VERSION_KEY = 'mini_ligue_deploy_version';
   try {
     const oldVersion = localStorage.getItem(DEPLOY_VERSION_KEY);
@@ -866,7 +866,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-black/5 flex flex-col items-center gap-2.5 text-center">
         <img src="${t.logo}" alt="${esc(t.name)}" class="team-logo team-logo-lg" />
         <div class="text-sm font-bold text-[#18202c] truncate w-full">${esc(t.name)}</div>
-        <button type="button" data-edit-team="${t.id}" class="text-[11px] font-bold text-[#00997b] bg-[#e6f7f2] hover:bg-[#d2f1e8] px-3 py-1 rounded-full cursor-pointer transition">Modifier</button>
+        ${isAdmin ? `<button type="button" data-edit-team="${t.id}" class="text-[11px] font-bold text-[#00997b] bg-[#e6f7f2] hover:bg-[#d2f1e8] px-3 py-1 rounded-full cursor-pointer transition">Modifier</button>` : ''}
       </div>
     `).join('');
   }
