@@ -464,6 +464,30 @@
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
+  function getStoppageDisplay(m) {
+    const sec = getMatchSeconds(m);
+    const stoppage = m.phase === 'Première mi-temps'
+      ? Math.max(0, Number(m.firstStoppage || 0))
+      : m.phase === 'Deuxième mi-temps'
+        ? Math.max(0, Number(m.secondStoppage || 0))
+        : 0;
+    if (!stoppage) return '';
+    const stoppageStarted = m.phase === 'Première mi-temps'
+      ? sec >= 30 * 60
+      : m.phase === 'Deuxième mi-temps'
+        ? sec >= 60 * 60
+        : false;
+    if (!stoppageStarted) return '';
+    const baseSec = m.phase === 'Première mi-temps' ? 30 * 60 : 60 * 60;
+    const elapsed = Math.max(0, sec - baseSec);
+    const minutes = Math.floor(elapsed / 60);
+    const seconds = elapsed % 60;
+    return `<div class="h-4 mt-1 text-[10px] leading-4 font-bold whitespace-nowrap">
+      <span class="text-[#6b7280]">+${minutes}:${String(seconds).padStart(2, '0')}</span>
+      <span class="text-red-600"> / ${stoppage}</span>
+    </div>`;
+  }
+
   function getMatchMinuteLabel(m, minuteValue) {
     const minute = String(minuteValue || '').trim();
     if (minute.includes('+')) return minute;
@@ -538,7 +562,7 @@
         ? sec >= 60 * 60
         : false;
     let stoppageText = '';
-    if (stoppage > 0 && stoppageStarted) {
+    if (showSeconds === false && stoppage > 0 && stoppageStarted) {
       const stoppageBaseSec = m.phase === 'Première mi-temps' ? 30 * 60 : 60 * 60;
       const elapsed = Math.max(0, sec - stoppageBaseSec);
       const elapsedMinutes = Math.floor(elapsed / 60);
@@ -874,7 +898,8 @@
             ${circularTimerSvg(m, 82, m.status === 'live')}
             <span class="text-3xl font-black text-[#111827]">${hasScore ? (m.awayScore ?? 0) : '-'}</span>
           </div>
-          <div class="text-[11px] font-semibold text-[#6c7788] mt-8">${esc(phaseText)}</div>
+          ${getStoppageDisplay(m)}
+          <div class="text-[11px] font-semibold text-[#6c7788] mt-1">${esc(phaseText)}</div>
         </div>
         <div class="flex flex-col items-center gap-2 min-w-0">
           <div class="text-xs font-bold text-[#18202c] flex items-center justify-center truncate max-w-full">${esc(a.name)}${aRed}</div>
