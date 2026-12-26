@@ -697,8 +697,10 @@
 
     const groups = {};
     filtered.forEach(m => {
-      if (!groups[m.round]) groups[m.round] = [];
-      groups[m.round].push(m);
+      const competition = m.competition === 'friendly' ? 'friendly' : 'league';
+      const key = `${competition}:${m.round || 1}`;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(m);
     });
 
     let html = '';
@@ -716,12 +718,22 @@
       `;
     }
 
-    Object.keys(groups).sort((a, b) => a - b).forEach(r => {
-      const list = groups[r];
+    Object.keys(groups).sort((a, b) => {
+      const [typeA, roundA] = a.split(':');
+      const [typeB, roundB] = b.split(':');
+      if (typeA !== typeB) return typeA === 'league' ? -1 : 1;
+      return Number(roundA) - Number(roundB);
+    }).forEach(key => {
+      const [competition, roundValue] = key.split(':');
+      const r = Number(roundValue);
+      const list = groups[key];
+      const competitionTitle = competition === 'friendly'
+        ? 'Matchs amicaux'
+        : `Mini-Ligue • Journée ${r}`;
       html += `
         <div class="space-y-2">
           <div class="group-header">
-            <span class="flex items-center gap-2">⚽ Mini-Ligue • Journée ${r}</span>
+            <span class="flex items-center gap-2">⚽ ${competitionTitle}</span>
             <span class="text-[#6b7280] text-xs font-bold">${list.length} ${list.length > 1 ? 'matchs' : 'match'}</span>
           </div>
           <div class="space-y-2">${list.map(renderMatchCard).join('')}</div>
@@ -838,7 +850,9 @@
     const hRed = hasRedCard(m, h.id) ? '<span class="card-icon card-red ml-1"></span>' : '';
     const aRed = hasRedCard(m, a.id) ? '<span class="card-icon card-red ml-1"></span>' : '';
 
-    document.getElementById('detailLeaguePill').textContent = `Mini-Ligue • Journée ${m.round}`;
+    document.getElementById('detailLeaguePill').textContent = m.competition === 'friendly'
+      ? 'Matchs amicaux'
+      : `Mini-Ligue • Journée ${m.round}`;
 
     const hasScore = m.status === 'live' || m.status === 'finished';
     const phaseText = m.status === 'upcoming' ? `${m.date} • ${m.slot}` : m.status === 'finished' ? 'Terminé' : (m.phase || 'Première mi-temps');
@@ -1722,6 +1736,7 @@
       document.getElementById('matchRoundInput').value = existing.round || 1;
       document.getElementById('matchPitchInput').value = existing.pitch || 'Terrain 1';
       document.getElementById('matchPublishedInput').checked = existing.published !== false;
+      document.getElementById('matchCompetitionInput').value = existing.competition === 'friendly' ? 'friendly' : 'league';
     } else {
       document.getElementById('matchModalTitle').textContent = 'Ajouter un match';
       document.getElementById('saveMatchBtn').textContent = 'Publier ce match';
@@ -1733,6 +1748,7 @@
       document.getElementById('matchRoundInput').value = nextRound;
       document.getElementById('matchPitchInput').value = 'Terrain 1';
       document.getElementById('matchPublishedInput').checked = true;
+      document.getElementById('matchCompetitionInput').value = 'league';
     }
     matchModal.classList.remove('hidden');
   }
@@ -1770,6 +1786,7 @@
     const round = Math.max(1, parseInt(document.getElementById('matchRoundInput').value, 10) || 1);
     const pitch = document.getElementById('matchPitchInput').value.trim() || 'Terrain 1';
     const published = document.getElementById('matchPublishedInput').checked;
+    const competition = document.getElementById('matchCompetitionInput').value === 'friendly' ? 'friendly' : 'league';
 
     if (id) {
       const existing = state.matches.find(x => x.id === id);
@@ -1782,6 +1799,7 @@
         existing.round = round;
         existing.pitch = pitch;
         existing.published = published;
+        existing.competition = competition;
       }
       showToast('Match mis à jour !');
     } else {
@@ -1803,6 +1821,7 @@
         firstStoppage: 0,
         secondStoppage: 0,
         published,
+        competition,
         events: []
       });
       showToast(published ? 'Match ajouté au programme !' : 'Match enregistré en brouillon');
