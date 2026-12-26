@@ -603,9 +603,9 @@
       const sideClass = teamId === m.awayId ? 'ring-goal-away' : '';
       goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">
         <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#111827" stroke-width="1.4"/>
-          <polygon points="12,6.4 16.2,9.5 14.6,14.5 9.4,14.5 7.8,9.5" fill="#111827"/>
-          <path d="M12 6.4V2.3M16.2 9.5l4.1-1.3M14.6 14.5l2.7 3.7M9.4 14.5l-2.7 3.7M7.8 9.5l-4.1-1.3" fill="none" stroke="#111827" stroke-width="1.15"/>
+          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+          <polygon points="12,6.2 16.4,9.4 14.7,14.7 9.3,14.7 7.6,9.4" fill="#1f2937"/>
+          <path d="M12 6.2V2.2M16.4 9.4l4.2-1.3M14.7 14.7l2.8 3.8M9.3 14.7l-2.8 3.8M7.6 9.4l-4.2-1.3M2.2 12l5.4-2.6M21.8 12l-5.4-2.6" fill="none" stroke="#1f2937" stroke-width="1"/>
         </svg>
       </span>`;
     };
