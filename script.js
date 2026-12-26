@@ -386,14 +386,52 @@
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
+  function getMatchMinuteLabel(m, minuteValue) {
+    const minute = String(minuteValue || '').trim();
+    if (minute.includes('+')) return minute;
+    const rawMinute = parseInt(minute, 10);
+    if (!Number.isFinite(rawMinute)) return '1';
+    if (m.phase === 'Première mi-temps' && rawMinute >= 30) {
+      const stoppage = Math.max(0, Number(m.firstStoppage || 0));
+      return stoppage && rawMinute >= 30 ? `30+${rawMinute - 30 + stoppage}` : '30';
+    }
+    if (m.phase === 'Deuxième mi-temps' && rawMinute >= 30) {
+      const stoppage = Math.max(0, Number(m.secondStoppage || 0));
+      const baseMinute = Math.min(30, rawMinute - 30);
+      return stoppage && baseMinute === 30 ? `30+${stoppage}` : String(baseMinute || 30);
+    }
+    return String(rawMinute);
+  }
+
+  function getMinuteSortValue(value) {
+    const text = String(value || '0');
+    const parts = text.split('+').map(Number);
+    return (parts[0] || 0) + (parts[1] || 0) / 100;
+  }
+
+  function getCurrentMinuteLabel(m) {
+    const sec = getMatchSeconds(m);
+    if (m.phase === 'Première mi-temps') {
+      if (sec < 30 * 60) return String(Math.max(1, Math.floor(sec / 60) || 1));
+      const extra = Math.max(0, Math.floor((sec - 30 * 60) / 60));
+      return extra ? `30+${extra}` : '30';
+    }
+    if (m.phase === 'Deuxième mi-temps') {
+      if (sec < 60 * 60) return String(Math.max(30, Math.floor(sec / 60) || 30));
+      const extra = Math.max(0, Math.floor((sec - 60 * 60) / 60));
+      return extra ? `60+${extra}` : '60';
+    }
+    return String(Math.max(1, Math.floor(sec / 60) || 1));
+  }
+
   function circularTimerSvg(m, size = 56, showSeconds = false) {
     const sec = getMatchSeconds(m);
-    const totalSec = 40 * 60; // 2x20' mini-football
+    const totalSec = 60 * 60; // 2x30' mini-football
     const pct = Math.min(1, sec / totalSec);
     const r = (size / 2) - 5;
     const c = 2 * Math.PI * r;
     const offset = c * (1 - pct);
-    const minLabel = showSeconds ? formatClock(sec) : `${Math.floor(sec / 60)}'`;
+    const minLabel = showSeconds ? formatClock(sec) : getCurrentMinuteLabel(m);
 
     // Keep timed goal markers, and retain a marker when the score was adjusted manually.
     const goalEvents = (m.events || []).filter(e =>
@@ -406,8 +444,8 @@
 
     let goalDots = '';
     const addGoalDot = (teamId, minute, duplicateIndex = 0) => {
-      const boundedMinute = Math.max(0, Math.min(40, minute));
-      const angle = (boundedMinute / 40) * Math.PI * 2 - Math.PI / 2
+      const boundedMinute = Math.max(0, Math.min(60, minute));
+      const angle = (boundedMinute / 60) * Math.PI * 2 - Math.PI / 2
         + (duplicateIndex === 0 ? 0 : (duplicateIndex % 2 ? 1 : -1) * 0.12);
       const left = size / 2 + r * Math.cos(angle);
       const top = size / 2 + r * Math.sin(angle);
@@ -416,10 +454,10 @@
       goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">⚽</span>`;
     };
     goalEvents.forEach((event, index) => {
-      const minuteValue = Number(event.minute);
-      const minute = Number.isFinite(minuteValue) ? minuteValue : Math.floor(sec / 60);
+      const minuteValue = getMinuteSortValue(event.minute);
+      const minute = minuteValue > 0 ? Math.round(minuteValue) : Math.floor(sec / 60);
       const duplicateIndex = goalEvents.slice(0, index).filter(previous =>
-        Number(previous.minute) === minute
+        getMinuteSortValue(previous.minute) === minuteValue
       ).length;
       addGoalDot(event.teamId, minute, duplicateIndex);
     });
@@ -743,7 +781,7 @@
       return { ...event, displayPeriod, originalIndex: index };
     }).sort((x, y) =>
       y.displayPeriod - x.displayPeriod ||
-      Number(y.minute || 0) - Number(x.minute || 0) ||
+      getMinuteSortValue(y.minute) - getMinuteSortValue(x.minute) ||
       y.originalIndex - x.originalIndex
     );
     const hasHalftime = events.some(event => event.type === 'halftime');
@@ -909,7 +947,7 @@
       document.getElementById('dtab-admin').innerHTML = '';
       return;
     }
-    const curMin = Math.max(1, Math.floor(getMatchSeconds(m) / 60) || 1);
+    const curMin = getCurrentMinuteLabel(m);
     const selectedTeam = selectedAdminTeamId === a.id ? a : h;
     const selectedPlayers = getTeamPlayers(selectedTeam);
     const playerOptions = selectedPlayers.map(player => `<option value="${esc(player)}">${esc(player)}</option>`).join('');
@@ -927,6 +965,14 @@
             <button type="button" id="admHalfBtn" class="py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">⏸ Mi-temps</button>
             <button type="button" id="admSecondBtn" class="py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold cursor-pointer">▶ 2ème mi-temps</button>
             <button type="button" id="admFinishBtn" class="py-2 rounded-xl bg-[#111827] hover:bg-black text-white text-xs font-bold cursor-pointer">■ Terminer</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <label class="text-[10px] font-bold text-[#6c7788]">Temps ajouté - 1er
+              <input id="admFirstStoppage" type="number" min="0" max="20" value="${Number(m.firstStoppage || 0)}" class="mt-1 w-full rounded-lg bg-[#f3f5f8] px-2 py-1.5 text-xs text-center font-bold" />
+            </label>
+            <label class="text-[10px] font-bold text-[#6c7788]">Temps ajouté - 2ème
+              <input id="admSecondStoppage" type="number" min="0" max="20" value="${Number(m.secondStoppage || 0)}" class="mt-1 w-full rounded-lg bg-[#f3f5f8] px-2 py-1.5 text-xs text-center font-bold" />
+            </label>
           </div>
         </div>
 
@@ -978,7 +1024,7 @@
               <option value="">Choisir un joueur</option>
               ${playerOptions}
             </select>
-            <input id="admMinute" type="number" min="1" max="120" value="${curMin}" placeholder="Min" class="rounded-xl bg-[#f3f5f8] px-2 py-2 text-xs text-center font-bold" />
+            <input id="admMinute" type="text" value="${esc(curMin)}" placeholder="Ex: 30+2" class="rounded-xl bg-[#f3f5f8] px-2 py-2 text-xs text-center font-bold" />
           </div>
 
           <div id="admReasonWrap" class="hidden">
@@ -1057,6 +1103,18 @@
       document.getElementById('admGoalNoteWrap').classList.toggle('hidden', val !== 'goal');
     });
 
+    ['admFirstStoppage', 'admSecondStoppage'].forEach(id => {
+      document.getElementById(id).addEventListener('change', e => {
+        const value = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0));
+        e.target.value = value;
+        if (id === 'admFirstStoppage') m.firstStoppage = value;
+        else m.secondStoppage = value;
+        saveState();
+        renderMatchDetail();
+        renderCurrent();
+      });
+    });
+
     const adjScore = (side, delta) => {
       if (side === 'home') m.homeScore = Math.max(0, Number(m.homeScore || 0) + delta);
       else m.awayScore = Math.max(0, Number(m.awayScore || 0) + delta);
@@ -1085,13 +1143,15 @@
         m.elapsedSec = getMatchSeconds(m);
         m.liveStartedAt = null;
       }
+      m.elapsedSec = Math.max(30 * 60, m.elapsedSec || 0);
+      m.elapsedSec = Math.min(m.elapsedSec, (30 + Number(m.firstStoppage || 0)) * 60);
       m.status = 'live';
       m.phase = 'Mi-temps';
       m.events.push({
         id: 'ev_' + Date.now(),
         type: 'halftime',
         period: 1,
-        minute: Math.floor(m.elapsedSec / 60) || 20,
+        minute: Number(m.firstStoppage || 0) ? `30+${Number(m.firstStoppage || 0)}` : '30',
         teamId: h.id,
         player: 'Mi-temps',
         htScore: `${m.homeScore ?? 0} - ${m.awayScore ?? 0}`
@@ -1101,6 +1161,7 @@
     document.getElementById('admSecondBtn').addEventListener('click', () => {
       m.status = 'live';
       m.phase = 'Deuxième mi-temps';
+      m.elapsedSec = 30 * 60;
       if (!m.liveStartedAt) m.liveStartedAt = Date.now();
       saveState(); renderMatchDetail(); renderCurrent(); showToast('2ème mi-temps en cours !');
     });
@@ -1119,7 +1180,10 @@
       const teamId = document.getElementById('admTeam').value;
       const type = document.getElementById('admType').value;
       const player = document.getElementById('admPlayer').value.trim() || 'Joueur';
-      const minute = Math.max(1, parseInt(document.getElementById('admMinute').value, 10) || curMin);
+      const minuteInput = document.getElementById('admMinute').value.trim();
+      const minute = /^\d+(?:\+\d+)?$/.test(minuteInput)
+        ? minuteInput
+        : curMin;
       const subPlayer = document.getElementById('admSubPlayer').value.trim();
       const injured = document.getElementById('admInjured').checked;
       const reason = type === 'var_no_goal'
@@ -1581,6 +1645,8 @@
         phase: 'À venir',
         elapsedSec: 0,
         liveStartedAt: null,
+        firstStoppage: 0,
+        secondStoppage: 0,
         published,
         events: []
       });
