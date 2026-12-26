@@ -1400,6 +1400,7 @@
 
   function switchTab(tab) {
     activeTab = tab;
+    try { localStorage.setItem('mini_ligue_active_tab', tab); } catch (e) {}
     ['matchs', 'live', 'classement', 'equipes', 'plus'].forEach(t => {
       document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
     });
@@ -1852,6 +1853,12 @@
   dateFilter = todayKey;
   applyRoleUI();
   renderCurrent();
+  let savedTab = 'matchs';
+  try {
+    savedTab = localStorage.getItem('mini_ligue_active_tab') || 'matchs';
+  } catch (e) {}
+  if (!['matchs', 'live', 'classement', 'equipes', 'plus'].includes(savedTab)) savedTab = 'matchs';
+  switchTab(savedTab);
   if (activeMatchId) {
     document.getElementById('matchDetailView').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
