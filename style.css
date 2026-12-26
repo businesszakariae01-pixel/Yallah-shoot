@@ -136,23 +136,23 @@ html, body {
 }
 
 #view-matchs .match-card {
-  min-height: 82px;
-  padding: 16px 12px;
+  min-height: 96px;
+  padding: 18px 14px;
 }
 
 #view-matchs .match-card-featured {
-  min-height: 112px;
-  padding: 20px 14px;
+  min-height: 124px;
+  padding: 22px 16px;
 }
 
 #view-matchs .match-card .team-logo {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
 }
 
 #view-matchs .match-card .team-logo-sm {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
 }
 
 #view-matchs .match-card span {
