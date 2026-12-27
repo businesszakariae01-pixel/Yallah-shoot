@@ -479,17 +479,18 @@
 
   function getClockDisplaySeconds(m) {
     const sec = getMatchSeconds(m);
-    const stoppage = m.phase === 'Première mi-temps'
+    const firstHalf = m.phase === 'Première mi-temps' || m.phase === 'Mi-temps';
+    const stoppage = firstHalf
       ? Number(m.firstStoppage || 0)
       : m.phase === 'Deuxième mi-temps'
         ? Number(m.secondStoppage || 0)
         : 0;
-    const regulationSec = m.phase === 'Première mi-temps'
+    const regulationSec = firstHalf
       ? 30 * 60
       : m.phase === 'Deuxième mi-temps'
         ? 60 * 60
         : null;
-    return stoppage > 0 && regulationSec !== null ? Math.min(sec, regulationSec) : sec;
+    return regulationSec !== null && (firstHalf || stoppage > 0) ? Math.min(sec, regulationSec) : sec;
   }
 
   function getClockProgress(m, sec = getMatchSeconds(m)) {
@@ -501,29 +502,28 @@
 
   function getStoppageState(m) {
     const sec = getMatchSeconds(m);
-    const stoppage = m.phase === 'Première mi-temps'
+    const firstHalf = m.phase === 'Première mi-temps' || m.phase === 'Mi-temps';
+    const stoppage = firstHalf
       ? Math.max(0, Number(m.firstStoppage || 0))
       : m.phase === 'Deuxième mi-temps'
         ? Math.max(0, Number(m.secondStoppage || 0))
         : 0;
-    const stoppageStarted = m.phase === 'Première mi-temps'
-      ? stoppage > 0 && sec >= 30 * 60
-      : m.phase === 'Deuxième mi-temps'
-        ? stoppage > 0 && sec >= 60 * 60
-        : false;
-    const baseSec = m.phase === 'Première mi-temps' ? 30 * 60 : 60 * 60;
+    const baseSec = firstHalf ? 30 * 60 : 60 * 60;
+    const stoppageStarted = firstHalf
+      ? sec >= baseSec
+      : m.phase === 'Deuxième mi-temps' && stoppage > 0 && sec >= baseSec;
     const elapsed = Math.max(0, sec - baseSec);
     return { stoppage, stoppageStarted, elapsed };
   }
 
   function getStoppageDisplay(m, separateFromClock = false) {
     const { stoppage, stoppageStarted, elapsed } = getStoppageState(m);
-    const visible = stoppage > 0 && stoppageStarted;
+    const visible = stoppageStarted;
     const minutes = Math.floor(elapsed / 60);
     const seconds = elapsed % 60;
     return `<div data-stoppage-clock class="h-5 ${separateFromClock ? 'mt-4' : 'mt-0'} ${visible ? 'text-[11px] leading-5 font-bold whitespace-nowrap' : ''}">
       <span data-stoppage-elapsed class="text-[#6b7280]">${visible ? `+${minutes}:${String(seconds).padStart(2, '0')}` : ''}</span>
-      <span data-stoppage-limit class="text-red-600 ${visible ? '' : 'hidden'}">${visible ? ` / ${stoppage}` : ''}</span>
+      <span data-stoppage-limit class="text-red-600 ${visible && stoppage > 0 ? '' : 'hidden'}">${visible && stoppage > 0 ? ` / ${stoppage}` : ''}</span>
     </div>`;
   }
 
@@ -538,14 +538,14 @@
     ring.setAttribute('stroke-dashoffset', (circumference * (1 - getClockProgress(m))).toFixed(1));
 
     const { stoppage, stoppageStarted, elapsed } = getStoppageState(m);
-    const visible = stoppage > 0 && stoppageStarted;
+    const visible = stoppageStarted;
     const stoppageElapsed = scoreboard.querySelector('[data-stoppage-elapsed]');
     const stoppageLimit = scoreboard.querySelector('[data-stoppage-limit]');
     stoppageElapsed.textContent = visible
       ? `+${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
       : '';
-    stoppageLimit.textContent = visible ? ` / ${stoppage}` : '';
-    stoppageLimit.classList.toggle('hidden', !visible);
+    stoppageLimit.textContent = visible && stoppage > 0 ? ` / ${stoppage}` : '';
+    stoppageLimit.classList.toggle('hidden', !visible || stoppage <= 0);
     scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('text-[11px]', visible);
     scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('leading-5', visible);
     scoreboard.querySelector('[data-stoppage-clock]').classList.toggle('font-bold', visible);
@@ -1365,7 +1365,9 @@
         m.liveStartedAt = null;
       }
       m.elapsedSec = Math.max(30 * 60, m.elapsedSec || 0);
-      m.elapsedSec = Math.min(m.elapsedSec, (30 + Number(m.firstStoppage || 0)) * 60);
+      if (Number(m.firstStoppage || 0) > 0) {
+        m.elapsedSec = Math.min(m.elapsedSec, (30 + Number(m.firstStoppage)) * 60);
+      }
       m.status = 'live';
       m.phase = 'Mi-temps';
       m.events.push({
