@@ -631,14 +631,7 @@
       const top = size / 2 + r * Math.sin(angle);
       const teamName = esc(getTeam(teamId).name);
       const sideClass = teamId === m.awayId ? 'ring-goal-away' : '';
-      goalDots += `<span class="ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" title="But ${teamName} • ${boundedMinute}'">
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10.4" fill="#fff" stroke="#111827" stroke-width="1.8"/>
-          <path d="M12 7.1l4.1 3-1.6 4.8H9.5l-1.6-4.8z" fill="#111827"/>
-          <path d="M12 7.1V2.4M16.1 10.1l4.5-1.4M14.5 14.9l2.8 4.2M9.5 14.9l-2.8 4.2M7.9 10.1l-4.5-1.4" fill="none" stroke="#111827" stroke-width="1.35" stroke-linejoin="round"/>
-          <path d="M2.1 10.1l4.6 1.2M21.9 10.1l-4.4 1.2M11.7 19.1l.6 3.1M6.7 19.1l-3.8-2.7M17.3 19.1l3.8-2.7" fill="none" stroke="#111827" stroke-width="1.05"/>
-        </svg>
-      </span>`;
+      goalDots += `<span class="goal-box-icon ring-goal-ball ${sideClass}" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;" role="img" aria-label="But ${teamName} • ${boundedMinute}'" title="But ${teamName} • ${boundedMinute}'">⚽</span>`;
     };
     goalEvents.forEach((event, index) => {
       const minuteValue = getMinuteSortValue(event.minute);

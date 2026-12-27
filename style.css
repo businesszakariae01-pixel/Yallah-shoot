@@ -394,6 +394,12 @@ html, body {
   font-size: 13px;
   flex-shrink: 0;
 }
+.goal-box-icon.ring-goal-ball {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-size: 10px;
+}
 .penalty-missed-icon {
   position: relative;
   display: inline-flex;
