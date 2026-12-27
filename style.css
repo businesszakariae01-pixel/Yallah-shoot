@@ -403,6 +403,13 @@ html, body {
   box-shadow: none;
   font-size: 8px;
 }
+#view-matchs .goal-box-icon.ring-goal-ball,
+#view-live .goal-box-icon.ring-goal-ball {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  font-size: 7px;
+}
 .penalty-missed-icon {
   position: relative;
   display: inline-flex;
