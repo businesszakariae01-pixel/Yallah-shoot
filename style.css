@@ -145,14 +145,14 @@ html, body {
 }
 
 #view-matchs .match-card {
-  min-height: 78px;
-  padding: 12px 10px;
+  min-height: 74px;
+  padding: 10px 10px;
   border-radius: 14px;
 }
 
 #view-matchs .match-card-featured {
-  min-height: 132px;
-  padding: 22px 12px 14px;
+  min-height: 128px;
+  padding: 20px 12px 12px;
 }
 
 #view-matchs .match-card .team-logo {
